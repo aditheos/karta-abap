@@ -1,0 +1,31 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_TRAN" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <TSTC>
+    <TCODE>/ADIT/KARTA_SYNC</TCODE>
+    <PGMNA>/ADIT/KARTA_SYNC</PGMNA>
+    <DYPNO>1000</DYPNO>
+    <CINFO>gA==</CINFO>
+   </TSTC>
+   <TSTCC>
+    <TCODE>/ADIT/KARTA_SYNC</TCODE>
+    <S_WEBGUI>1</S_WEBGUI>
+    <S_WIN32>X</S_WIN32>
+    <S_PLATIN>X</S_PLATIN>
+   </TSTCC>
+   <TSTCT>
+    <SPRSL>E</SPRSL>
+    <TCODE>/ADIT/KARTA_SYNC</TCODE>
+    <TTEXT>Karta: Collect recommendations / send outcomes</TTEXT>
+   </TSTCT>
+   <HEAD>
+    <NAME>/ADIT/KARTA_SYNC</NAME>
+    <TYPE>TR</TYPE>
+    <DISPLAY_NAME>/ADIT/KARTA_SYNC</DISPLAY_NAME>
+    <STEXT>Report Transaction</STEXT>
+    <CTYPE>R</CTYPE>
+   </HEAD>
+  </asx:values>
+ </asx:abap>
+</abapGit>

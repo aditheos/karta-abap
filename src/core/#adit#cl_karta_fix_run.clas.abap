@@ -1,0 +1,232 @@
+"! <p class="shorttext synchronized">Karta: run a fix a person started (bgPF)</p>
+"! Started by the Run action of the Karta recommendations app, after the person's
+"! save, as a background process under that person's user. Runs the one SAP change
+"! the fix stands for, commits it and records the result on /ADIT/KREC. The sync job
+"! then reports the outcome to Karta. Only runs rows in status RUNNING.
+CLASS /adit/cl_karta_fix_run DEFINITION
+  PUBLIC
+  FINAL
+  CREATE PUBLIC.
+
+  PUBLIC SECTION.
+    INTERFACES if_bgmc_op_single_tx_uncontr.
+
+    CONSTANTS:
+      BEGIN OF fix,
+        pm_create_notification TYPE /adit/krec-fix_id VALUE 'PM_CREATE_NOTIFICATION',
+      END OF fix.
+
+    "! Fixes a person can run from the app. Everything else is acknowledged or rejected.
+    CLASS-METHODS is_runnable
+      IMPORTING iv_fix_id         TYPE /adit/krec-fix_id
+      RETURNING VALUE(rv_runnable) TYPE abap_boolean.
+
+    METHODS constructor
+      IMPORTING iv_rec_id TYPE /adit/krec-rec_id.
+
+    "! Run the fix now (also used directly by tests)
+    METHODS run.
+
+  PRIVATE SECTION.
+    TYPES:
+      BEGIN OF ty_notif_params,
+        asset       TYPE string,
+        damage_code TYPE string,
+        description TYPE string,
+      END OF ty_notif_params,
+      BEGIN OF ty_result,
+        ok          TYPE abap_boolean,
+        document    TYPE /adit/krec-sap_document,
+        message     TYPE /adit/krec-result_msg,
+      END OF ty_result.
+
+    DATA mv_rec_id TYPE /adit/krec-rec_id.
+
+    METHODS create_notification
+      IMPORTING is_rec           TYPE /adit/krec
+      RETURNING VALUE(rs_result) TYPE ty_result.
+
+    METHODS finish
+      IMPORTING is_result TYPE ty_result.
+ENDCLASS.
+
+
+
+CLASS /adit/cl_karta_fix_run IMPLEMENTATION.
+
+  METHOD is_runnable.
+    rv_runnable = xsdbool( iv_fix_id = fix-pm_create_notification ).
+  ENDMETHOD.
+
+
+  METHOD constructor.
+    mv_rec_id = iv_rec_id.
+  ENDMETHOD.
+
+
+  METHOD if_bgmc_op_single_tx_uncontr~execute.
+    run( ).
+  ENDMETHOD.
+
+
+  METHOD run.
+    DATA ls_result TYPE ty_result.
+
+    SELECT SINGLE * FROM /adit/krec WHERE rec_id = @mv_rec_id INTO @DATA(ls_rec).
+    IF sy-subrc <> 0 OR ls_rec-status <> /adit/cl_karta_sync=>status-running.
+      RETURN.
+    ENDIF.
+
+    TRY.
+        CASE ls_rec-fix_id.
+          WHEN fix-pm_create_notification.
+            ls_result = create_notification( ls_rec ).
+          WHEN OTHERS.
+            MESSAGE e007(/adit/karta) INTO ls_result-message.
+        ENDCASE.
+      CATCH cx_root INTO DATA(lx_error).
+        ls_result = VALUE #( ok = abap_false message = lx_error->get_text( ) ).
+    ENDTRY.
+
+    finish( ls_result ).
+  ENDMETHOD.
+
+
+  METHOD create_notification.
+    DATA ls_params    TYPE ty_notif_params.
+    DATA lv_equnr     TYPE equnr.
+    DATA lv_techobj   TYPE string.
+    DATA lv_objtype   TYPE c LENGTH 10.
+    DATA lv_text      TYPE c LENGTH 40.
+    DATA lt_notif     TYPE TABLE FOR CREATE i_maintenancenotificationtp_3\\maintenancenotification.
+    DATA lt_item      TYPE TABLE FOR CREATE i_maintenancenotificationtp_3\\maintenancenotification\_item.
+
+    IF is_rec-fix_params IS NOT INITIAL.
+      /ui2/cl_json=>deserialize( EXPORTING json = is_rec-fix_params
+                                 CHANGING  data = ls_params ).
+    ENDIF.
+    IF ls_params-asset IS INITIAL.
+      rs_result-message = |Fix { is_rec-fix_id } has no asset|.
+      RETURN.
+    ENDIF.
+
+    " A number is an equipment, anything else a functional location
+    IF condense( ls_params-asset ) CO '0123456789'.
+      lv_equnr = |{ condense( ls_params-asset ) ALPHA = IN }|.
+      lv_techobj = lv_equnr.
+      lv_objtype = 'EAMS_EQUI'.
+    ELSE.
+      lv_techobj = to_upper( condense( ls_params-asset ) ).
+      lv_objtype = 'EAMS_FL'.
+    ENDIF.
+
+    SELECT SINGLE notif_type FROM /adit/kcfg WHERE cfg_id = 'DEFAULT' INTO @DATA(lv_type).
+    IF lv_type IS INITIAL.
+      lv_type = 'M1'.
+    ENDIF.
+
+    " Don't raise a second notification while one is still open on the same object
+    SELECT SINGLE MaintenanceNotification FROM i_maintenancenotificationtp_3
+      WHERE TechnicalObject  = @lv_techobj
+        AND NotificationType = @lv_type
+        AND NotifProcessingPhase < '4'
+      INTO @DATA(lv_open).
+    IF sy-subrc = 0.
+      rs_result = VALUE #( ok       = abap_true
+                           document = |{ lv_open ALPHA = OUT }|
+                           message  = |Notification { lv_open ALPHA = OUT } is already open on { ls_params-asset }| ).
+      RETURN.
+    ENDIF.
+
+    lv_text = COND #( WHEN ls_params-description IS NOT INITIAL THEN ls_params-description
+                      ELSE is_rec-fix_descr ).
+
+    lt_notif = VALUE #( ( %cid                      = 'NOTIF'
+                          NotificationType          = lv_type
+                          NotificationText          = lv_text
+                          TechnicalObject           = lv_techobj
+                          TechObjIsEquipOrFuncnlLoc = lv_objtype ) ).
+
+    " Damage code only when it maps to a code configured in the PM catalogue
+    IF ls_params-damage_code IS NOT INITIAL.
+      SELECT SINGLE code_group, damage_code FROM /adit/kdmg
+        WHERE karta_code = @( to_upper( ls_params-damage_code ) )
+        INTO @DATA(ls_damage).
+      IF sy-subrc = 0.
+        lt_item = VALUE #( ( %cid_ref = 'NOTIF'
+                             %target  = VALUE #( ( %cid                        = 'ITEM'
+                                                   MaintNotifItemText          = lv_text
+                                                   MaintNotifDamageCodeGroup   = ls_damage-code_group
+                                                   MaintNotificationDamageCode = ls_damage-damage_code ) ) ) ).
+      ENDIF.
+    ENDIF.
+
+    MODIFY ENTITIES OF i_maintenancenotificationtp_3
+      ENTITY MaintenanceNotification
+        CREATE FIELDS ( NotificationType NotificationText TechnicalObject TechObjIsEquipOrFuncnlLoc )
+          WITH lt_notif
+        CREATE BY \_Item FIELDS ( MaintNotifItemText MaintNotifDamageCodeGroup MaintNotificationDamageCode )
+          WITH lt_item
+      MAPPED DATA(ls_mapped)
+      FAILED DATA(ls_failed)
+      REPORTED DATA(ls_reported).
+
+    IF ls_failed IS NOT INITIAL.
+      ROLLBACK ENTITIES.
+      LOOP AT ls_reported-maintenancenotification INTO DATA(ls_msg) WHERE %msg IS BOUND.
+        rs_result-message = ls_msg-%msg->if_message~get_text( ).
+        EXIT.
+      ENDLOOP.
+      IF rs_result-message IS INITIAL.
+        rs_result-message = |Notification could not be created on { ls_params-asset }|.
+      ENDIF.
+      RETURN.
+    ENDIF.
+
+    COMMIT ENTITIES BEGIN
+      RESPONSE OF i_maintenancenotificationtp_3
+        FAILED DATA(ls_commit_failed)
+        REPORTED DATA(ls_commit_reported).
+
+    IF ls_commit_failed IS INITIAL AND ls_mapped-maintenancenotification IS NOT INITIAL.
+      CONVERT KEY OF i_maintenancenotificationtp_3
+        FROM ls_mapped-maintenancenotification[ 1 ]-%pid
+        TO DATA(ls_key).
+    ENDIF.
+    COMMIT ENTITIES END.
+
+    IF ls_commit_failed IS NOT INITIAL.
+      LOOP AT ls_commit_reported-maintenancenotification INTO DATA(ls_cmsg) WHERE %msg IS BOUND.
+        rs_result-message = ls_cmsg-%msg->if_message~get_text( ).
+        EXIT.
+      ENDLOOP.
+      IF rs_result-message IS INITIAL.
+        rs_result-message = |Notification save failed on { ls_params-asset }|.
+      ENDIF.
+      RETURN.
+    ENDIF.
+
+    rs_result = VALUE #( ok       = abap_true
+                         document = |{ ls_key-MaintenanceNotification ALPHA = OUT }|
+                         message  = |Notification { ls_key-MaintenanceNotification ALPHA = OUT } created on { ls_params-asset }| ).
+  ENDMETHOD.
+
+
+  METHOD finish.
+    DATA lv_now TYPE timestampl.
+    GET TIME STAMP FIELD lv_now.
+
+    UPDATE /adit/krec
+      SET status             = @( COND #( WHEN is_result-ok = abap_true
+                                          THEN /adit/cl_karta_sync=>status-executed
+                                          ELSE /adit/cl_karta_sync=>status-failed ) ),
+          sap_document       = @is_result-document,
+          result_msg         = @is_result-message,
+          local_last_changed = @lv_now,
+          last_changed       = @lv_now
+      WHERE rec_id = @mv_rec_id
+        AND status = @/adit/cl_karta_sync=>status-running.
+    COMMIT WORK.
+  ENDMETHOD.
+
+ENDCLASS.

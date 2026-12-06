@@ -1,0 +1,9 @@
+projection;
+strict ( 2 );
+
+define behavior for /ADIT/C_KARTAREC alias Recommendation
+use etag
+{
+  use action run;
+  use action reject;
+}

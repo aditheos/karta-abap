@@ -1,0 +1,4 @@
+@EndUserText.label: 'Karta recommendations'
+define service /ADIT/UI_KARTAREC {
+  expose /ADIT/C_KARTAREC as Recommendation;
+}

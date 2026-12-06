@@ -1,0 +1,104 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName: 'Recommendation',
+                  typeNamePlural: 'Recommendations',
+                  title: { value: 'FixDescription' },
+                  description: { value: 'ObjectKey' } }
+@UI.presentationVariant: [{ sortOrder: [{ by: 'CreatedAt', direction: #DESC }] }]
+annotate entity /ADIT/C_KARTAREC with
+{
+  @UI.facet: [ { id: 'Recommendation', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE,
+                 label: 'Recommendation', position: 10 },
+               { id: 'Diagnosis', purpose: #STANDARD, type: #FIELDGROUP_REFERENCE,
+                 targetQualifier: 'Diagnosis', label: 'Diagnosis', position: 20 },
+               { id: 'Result', purpose: #STANDARD, type: #FIELDGROUP_REFERENCE,
+                 targetQualifier: 'Result', label: 'Result in SAP', position: 30 } ]
+  @UI.hidden: true
+  RecommendationId;
+
+  @UI.fieldGroup: [{ qualifier: 'Result', position: 60, label: 'Karta exception' }]
+  ExceptionId;
+
+  @UI.identification: [{ position: 50, label: 'Reference' }]
+  ExternalRef;
+
+  @UI.lineItem: [{ position: 20, label: 'Source' }]
+  @UI.identification: [{ position: 40, label: 'Source' }]
+  SourceType;
+
+  @UI.lineItem: [{ position: 30, label: 'Object type' }]
+  @UI.identification: [{ position: 30, label: 'Object type' }]
+  ObjectType;
+
+  @UI.lineItem: [{ position: 40, label: 'Object' }]
+  @UI.identification: [{ position: 20, label: 'Object' }]
+  @UI.selectionField: [{ position: 30 }]
+  ObjectKey;
+
+  @UI.lineItem: [{ position: 10, label: 'Fix' },
+                 { type: #FOR_ACTION, dataAction: 'run', label: 'Run fix' },
+                 { type: #FOR_ACTION, dataAction: 'reject', label: 'Reject' }]
+  @UI.identification: [{ position: 10, label: 'Fix' },
+                       { type: #FOR_ACTION, dataAction: 'run', label: 'Run fix' },
+                       { type: #FOR_ACTION, dataAction: 'reject', label: 'Reject' }]
+  @UI.selectionField: [{ position: 20 }]
+  FixId;
+
+  @UI.lineItem: [{ position: 50, label: 'What Karta proposes' }]
+  @UI.identification: [{ position: 15, label: 'What Karta proposes' }]
+  FixDescription;
+
+  @UI.identification: [{ position: 60, label: 'Parameters' }]
+  FixParameters;
+
+  @UI.lineItem: [{ position: 60, label: 'Cause class' }]
+  @UI.fieldGroup: [{ qualifier: 'Diagnosis', position: 10, label: 'Cause class' }]
+  RootCauseClass;
+
+  @UI.lineItem: [{ position: 70, label: 'Confidence' }]
+  @UI.fieldGroup: [{ qualifier: 'Diagnosis', position: 20, label: 'Confidence' }]
+  Confidence;
+
+  @UI.fieldGroup: [{ qualifier: 'Diagnosis', position: 30, label: 'Root cause' }]
+  @UI.multiLineText: true
+  RootCause;
+
+  @UI.fieldGroup: [{ qualifier: 'Diagnosis', position: 40, label: 'Why this fix' }]
+  @UI.multiLineText: true
+  Justification;
+
+  @UI.lineItem: [{ position: 80, label: 'Status', criticality: 'StatusCriticality' }]
+  @UI.fieldGroup: [{ qualifier: 'Result', position: 10, label: 'Status', criticality: 'StatusCriticality' }]
+  @UI.selectionField: [{ position: 10 }]
+  Status;
+
+  @UI.hidden: true
+  StatusCriticality;
+
+  @UI.hidden: true
+  AckSent;
+
+  @UI.fieldGroup: [{ qualifier: 'Result', position: 70, label: 'Outcome sent to Karta' }]
+  OutcomeSent;
+
+  @UI.lineItem: [{ position: 90, label: 'SAP document' }]
+  @UI.fieldGroup: [{ qualifier: 'Result', position: 20, label: 'SAP document' }]
+  SapDocument;
+
+  @UI.fieldGroup: [{ qualifier: 'Result', position: 30, label: 'Message' }]
+  ResultMessage;
+
+  @UI.fieldGroup: [{ qualifier: 'Result', position: 40, label: 'Processed by' }]
+  ProcessedBy;
+
+  @UI.fieldGroup: [{ qualifier: 'Result', position: 50, label: 'Processed at' }]
+  ProcessedAt;
+
+  @UI.lineItem: [{ position: 100, label: 'Received' }]
+  CreatedAt;
+
+  @UI.hidden: true
+  LocalLastChanged;
+
+  @UI.hidden: true
+  LastChanged;
+}

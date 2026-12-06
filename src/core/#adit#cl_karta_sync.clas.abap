@@ -1,0 +1,158 @@
+"! <p class="shorttext synchronized">Karta: collect recommendations, report outcomes</p>
+"! One poll cycle, run by job report /ADIT/KARTA_SYNC:
+"! 1. Collect new recommendations into /ADIT/KREC, commit, then acknowledge (RECEIVED).
+"!    Karta repeats a recommendation until it is acknowledged, so IDs already stored are
+"!    skipped and only acknowledged again.
+"! 2. Report the outcome of recommendations a person has handled (EXECUTED / REJECTED /
+"!    FAILED) that Karta hasn't been told about yet.
+"! Nothing here runs a fix: a person does, from the Karta recommendations app.
+CLASS /adit/cl_karta_sync DEFINITION
+  PUBLIC
+  FINAL
+  CREATE PUBLIC.
+
+  PUBLIC SECTION.
+    TYPES:
+      BEGIN OF ty_result,
+        collected     TYPE i,
+        acknowledged  TYPE i,
+        outcomes_sent TYPE i,
+        errors        TYPE string_table,
+      END OF ty_result.
+
+    "! Status of a recommendation in /ADIT/KREC
+    CONSTANTS:
+      BEGIN OF status,
+        new      TYPE /adit/krec-status VALUE 'NEW',
+        running  TYPE /adit/krec-status VALUE 'RUNNING',
+        executed TYPE /adit/krec-status VALUE 'EXECUTED',
+        rejected TYPE /adit/krec-status VALUE 'REJECTED',
+        failed   TYPE /adit/krec-status VALUE 'FAILED',
+      END OF status.
+
+    METHODS constructor
+      IMPORTING iv_cfg_id TYPE /adit/kcfg-cfg_id DEFAULT 'DEFAULT'
+                io_client TYPE REF TO /adit/cl_karta_client OPTIONAL
+      RAISING   /adit/cx_karta.
+
+    METHODS run
+      RETURNING VALUE(rs_result) TYPE ty_result.
+
+  PRIVATE SECTION.
+    DATA mo_client TYPE REF TO /adit/cl_karta_client.
+
+    METHODS collect
+      CHANGING cs_result TYPE ty_result.
+
+    METHODS send_outcomes
+      CHANGING cs_result TYPE ty_result.
+
+    METHODS to_row
+      IMPORTING is_rec        TYPE /adit/cl_karta_client=>ty_recommendation
+      RETURNING VALUE(rs_row) TYPE /adit/krec.
+ENDCLASS.
+
+
+CLASS /adit/cl_karta_sync IMPLEMENTATION.
+
+  METHOD constructor.
+    mo_client = COND #( WHEN io_client IS BOUND THEN io_client
+                        ELSE NEW /adit/cl_karta_client( iv_cfg_id ) ).
+  ENDMETHOD.
+
+
+  METHOD run.
+    collect( CHANGING cs_result = rs_result ).
+    send_outcomes( CHANGING cs_result = rs_result ).
+  ENDMETHOD.
+
+
+  METHOD collect.
+    DATA lt_recs TYPE /adit/cl_karta_client=>tt_recommendation.
+    TRY.
+        lt_recs = mo_client->get_recommendations( ).
+      CATCH /adit/cx_karta INTO DATA(lx_get).
+        APPEND lx_get->get_text( ) TO cs_result-errors.
+        RETURN.
+    ENDTRY.
+
+    LOOP AT lt_recs INTO DATA(ls_rec).
+      DATA(lv_rec_id) = CONV /adit/krec-rec_id( ls_rec-recommendation_id ).
+      SELECT SINGLE @abap_true FROM /adit/krec
+        WHERE rec_id = @lv_rec_id
+        INTO @DATA(lv_exists).
+      IF sy-subrc <> 0.
+        DATA(ls_row) = to_row( ls_rec ).
+        INSERT /adit/krec FROM @ls_row.
+        COMMIT WORK.
+        cs_result-collected += 1.
+      ENDIF.
+      CLEAR lv_exists.
+
+      TRY.
+          mo_client->report_outcome( iv_recommendation_id = ls_rec-recommendation_id
+                                     is_outcome           = VALUE #( status = `RECEIVED` ) ).
+          UPDATE /adit/krec SET ack_sent = @abap_true WHERE rec_id = @lv_rec_id.
+          COMMIT WORK.
+          cs_result-acknowledged += 1.
+        CATCH /adit/cx_karta INTO DATA(lx_ack).
+          APPEND |{ lv_rec_id }: { lx_ack->get_text( ) }| TO cs_result-errors.
+      ENDTRY.
+    ENDLOOP.
+  ENDMETHOD.
+
+
+  METHOD send_outcomes.
+    SELECT * FROM /adit/krec
+      WHERE status IN ( @status-executed, @status-rejected, @status-failed )
+        AND outcome_sent = @abap_false
+      INTO TABLE @DATA(lt_done).
+
+    LOOP AT lt_done INTO DATA(ls_done).
+      DATA(ls_outcome) = VALUE /adit/cl_karta_client=>ty_outcome(
+        status       = ls_done-status
+        executed_by  = ls_done-processed_by
+        sap_document = ls_done-sap_document
+        message      = ls_done-result_msg ).
+      IF ls_done-processed_at IS NOT INITIAL.
+        ls_outcome-executed_at = /adit/cl_karta_client=>to_iso_timestamp( ls_done-processed_at ).
+      ENDIF.
+      TRY.
+          mo_client->report_outcome( iv_recommendation_id = ls_done-rec_id
+                                     is_outcome           = ls_outcome ).
+          UPDATE /adit/krec SET outcome_sent = @abap_true WHERE rec_id = @ls_done-rec_id.
+          COMMIT WORK.
+          cs_result-outcomes_sent += 1.
+        CATCH /adit/cx_karta INTO DATA(lx_out).
+          APPEND |{ ls_done-rec_id }: { lx_out->get_text( ) }| TO cs_result-errors.
+      ENDTRY.
+    ENDLOOP.
+  ENDMETHOD.
+
+
+  METHOD to_row.
+    GET TIME STAMP FIELD DATA(lv_now).
+    rs_row = VALUE #(
+      rec_id             = is_rec-recommendation_id
+      exception_id       = is_rec-exception_id
+      external_ref       = is_rec-external_ref
+      source_type        = is_rec-source_type
+      object_type        = is_rec-object_type
+      object_key         = is_rec-object_key
+      fix_id             = is_rec-fix_id
+      fix_descr          = is_rec-fix_description
+      root_cause_class   = is_rec-root_cause_class
+      confidence         = is_rec-confidence
+      root_cause         = is_rec-root_cause
+      justification      = is_rec-justification
+      status             = status-new
+      created_at         = lv_now
+      local_last_changed = lv_now
+      last_changed       = lv_now ).
+    IF is_rec-parameters IS BOUND.
+      rs_row-fix_params = /ui2/cl_json=>serialize( data        = is_rec-parameters
+                                                   pretty_name = /ui2/cl_json=>pretty_mode-low_case ).
+    ENDIF.
+  ENDMETHOD.
+
+ENDCLASS.

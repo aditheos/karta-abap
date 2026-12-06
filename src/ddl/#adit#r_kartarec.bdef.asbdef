@@ -1,0 +1,48 @@
+managed implementation in class /adit/bp_r_kartarec unique;
+strict ( 2 );
+
+define behavior for /ADIT/R_KARTAREC alias Recommendation
+persistent table /adit/krec
+with additional save
+lock master
+authorization master ( global )
+etag master LocalLastChanged
+{
+  // Rows come from the sync job; people only Run or Reject them
+  internal update;
+
+  field ( readonly ) RecommendationId, ExceptionId, ExternalRef, SourceType, ObjectType, ObjectKey,
+                     FixId, FixDescription, FixParameters, RootCauseClass, Confidence, RootCause,
+                     Justification, Status, AckSent, OutcomeSent, SapDocument, ResultMessage,
+                     ProcessedBy, ProcessedAt, CreatedAt, LocalLastChanged, LastChanged;
+
+  action ( features : instance ) run result [1] $self;
+  action ( features : instance ) reject parameter /ADIT/D_KARTA_REJECT result [1] $self;
+
+  mapping for /adit/krec
+  {
+    RecommendationId = rec_id;
+    ExceptionId      = exception_id;
+    ExternalRef      = external_ref;
+    SourceType       = source_type;
+    ObjectType       = object_type;
+    ObjectKey        = object_key;
+    FixId            = fix_id;
+    FixDescription   = fix_descr;
+    FixParameters    = fix_params;
+    RootCauseClass   = root_cause_class;
+    Confidence       = confidence;
+    RootCause        = root_cause;
+    Justification    = justification;
+    Status           = status;
+    AckSent          = ack_sent;
+    OutcomeSent      = outcome_sent;
+    SapDocument      = sap_document;
+    ResultMessage    = result_msg;
+    ProcessedBy      = processed_by;
+    ProcessedAt      = processed_at;
+    CreatedAt        = created_at;
+    LocalLastChanged = local_last_changed;
+    LastChanged      = last_changed;
+  }
+}
