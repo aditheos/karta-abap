@@ -56,6 +56,30 @@
      <MSGNR>008</MSGNR>
      <TEXT>Fix &amp;1 failed: &amp;2</TEXT>
     </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>/ADIT/KARTA</ARBGB>
+     <MSGNR>009</MSGNR>
+     <TEXT>This fix runs in SAP: use Run fix instead of Hand off</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>/ADIT/KARTA</ARBGB>
+     <MSGNR>010</MSGNR>
+     <TEXT>Enter the ticket type</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>/ADIT/KARTA</ARBGB>
+     <MSGNR>011</MSGNR>
+     <TEXT>Enter the ticket number for an escalation</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>/ADIT/KARTA</ARBGB>
+     <MSGNR>012</MSGNR>
+     <TEXT>Confirm is for decisions and work people do; use Run fix or Hand off</TEXT>
+    </T100>
    </T100>
   </asx:values>
  </asx:abap>

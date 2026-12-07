@@ -8,15 +8,21 @@ lock master
 authorization master ( global )
 etag master LocalLastChanged
 {
-  // Rows come from the sync job; people only Run or Reject them
+  // Rows come from the sync job; people only Run, Confirm, Hand off or Reject them
   internal update;
 
   field ( readonly ) RecommendationId, ExceptionId, ExternalRef, SourceType, ObjectType, ObjectKey,
-                     FixId, FixDescription, FixParameters, RootCauseClass, Confidence, RootCause,
-                     Justification, Status, AckSent, OutcomeSent, SapDocument, ResultMessage,
-                     ProcessedBy, ProcessedAt, CreatedAt, LocalLastChanged, LastChanged;
+                     FixId, FixDescription, Destination, FixParameters, RootCauseClass, Confidence,
+                     RootCause, Justification, Status, AckSent, OutcomeSent, SapDocument,
+                     ResultMessage, TicketType, TicketRef, ProcessedBy, ProcessedAt, CreatedAt,
+                     LocalLastChanged, LastChanged;
 
+  // Run: fixes SAP carries out. Confirm: a decision, or work a person does in SAP themselves.
+  // Hand off: fixes done outside SAP, under a ticket. Buttons follow the destination Karta
+  // sends; only /ADIT/CL_KARTA_FIX_RUN=>is_runnable decides what can run.
   action ( features : instance ) run result [1] $self;
+  action ( features : instance ) confirm parameter /ADIT/D_KARTA_CONFIRM result [1] $self;
+  action ( features : instance ) handOff parameter /ADIT/D_KARTA_HANDOFF result [1] $self;
   action ( features : instance ) reject parameter /ADIT/D_KARTA_REJECT result [1] $self;
 
   mapping for /adit/krec
@@ -29,6 +35,7 @@ etag master LocalLastChanged
     ObjectKey        = object_key;
     FixId            = fix_id;
     FixDescription   = fix_descr;
+    Destination      = destination;
     FixParameters    = fix_params;
     RootCauseClass   = root_cause_class;
     Confidence       = confidence;
@@ -39,6 +46,8 @@ etag master LocalLastChanged
     OutcomeSent      = outcome_sent;
     SapDocument      = sap_document;
     ResultMessage    = result_msg;
+    TicketType       = ticket_type;
+    TicketRef        = ticket_ref;
     ProcessedBy      = processed_by;
     ProcessedAt      = processed_at;
     CreatedAt        = created_at;

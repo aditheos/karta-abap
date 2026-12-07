@@ -4,7 +4,7 @@
 "!    Karta repeats a recommendation until it is acknowledged, so IDs already stored are
 "!    skipped and only acknowledged again.
 "! 2. Report the outcome of recommendations a person has handled (EXECUTED / REJECTED /
-"!    FAILED) that Karta hasn't been told about yet.
+"!    FAILED / HANDED_OFF / CONFIRMED) that Karta hasn't been told about yet.
 "! Nothing here runs a fix: a person does, from the Karta recommendations app.
 CLASS /adit/cl_karta_sync DEFINITION
   PUBLIC
@@ -23,12 +23,25 @@ CLASS /adit/cl_karta_sync DEFINITION
     "! Status of a recommendation in /ADIT/KREC
     CONSTANTS:
       BEGIN OF status,
-        new      TYPE /adit/krec-status VALUE 'NEW',
-        running  TYPE /adit/krec-status VALUE 'RUNNING',
-        executed TYPE /adit/krec-status VALUE 'EXECUTED',
-        rejected TYPE /adit/krec-status VALUE 'REJECTED',
-        failed   TYPE /adit/krec-status VALUE 'FAILED',
+        new        TYPE /adit/krec-status VALUE 'NEW',
+        running    TYPE /adit/krec-status VALUE 'RUNNING',
+        executed   TYPE /adit/krec-status VALUE 'EXECUTED',
+        rejected   TYPE /adit/krec-status VALUE 'REJECTED',
+        failed     TYPE /adit/krec-status VALUE 'FAILED',
+        handed_off TYPE /adit/krec-status VALUE 'HANDED_OFF',
+        confirmed  TYPE /adit/krec-status VALUE 'CONFIRMED',
       END OF status.
+
+    "! Who carries out a fix (ADR-010), as Karta sends it
+    CONSTANTS:
+      BEGIN OF destination,
+        sap        TYPE /adit/krec-destination VALUE 'SAP',
+        sap_person TYPE /adit/krec-destination VALUE 'SAP_PERSON',
+        itsm       TYPE /adit/krec-destination VALUE 'ITSM',
+        robot      TYPE /adit/krec-destination VALUE 'ROBOT',
+        safety     TYPE /adit/krec-destination VALUE 'SAFETY',
+        decision   TYPE /adit/krec-destination VALUE 'DECISION',
+      END OF destination.
 
     METHODS constructor
       IMPORTING iv_cfg_id TYPE /adit/kcfg-cfg_id DEFAULT 'DEFAULT'
@@ -104,7 +117,8 @@ CLASS /adit/cl_karta_sync IMPLEMENTATION.
 
   METHOD send_outcomes.
     SELECT * FROM /adit/krec
-      WHERE status IN ( @status-executed, @status-rejected, @status-failed )
+      WHERE status IN ( @status-executed, @status-rejected, @status-failed, @status-handed_off,
+                        @status-confirmed )
         AND outcome_sent = @abap_false
       INTO TABLE @DATA(lt_done).
 
@@ -114,6 +128,12 @@ CLASS /adit/cl_karta_sync IMPLEMENTATION.
         executed_by  = ls_done-processed_by
         sap_document = ls_done-sap_document
         message      = ls_done-result_msg ).
+      IF ls_done-status = status-handed_off.
+        " SAP domain values are max 10 characters: WORK_REQ is WORK_REQUEST in the contract
+        ls_outcome-ticket_type = SWITCH #( ls_done-ticket_type WHEN 'WORK_REQ' THEN `WORK_REQUEST`
+                                                               ELSE ls_done-ticket_type ).
+        ls_outcome-ticket_ref  = ls_done-ticket_ref.
+      ENDIF.
       IF ls_done-processed_at IS NOT INITIAL.
         ls_outcome-executed_at = /adit/cl_karta_client=>to_iso_timestamp( ls_done-processed_at ).
       ENDIF.
@@ -141,6 +161,7 @@ CLASS /adit/cl_karta_sync IMPLEMENTATION.
       object_key         = is_rec-object_key
       fix_id             = is_rec-fix_id
       fix_descr          = is_rec-fix_description
+      destination        = is_rec-destination
       root_cause_class   = is_rec-root_cause_class
       confidence         = is_rec-confidence
       root_cause         = is_rec-root_cause

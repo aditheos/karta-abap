@@ -98,6 +98,7 @@ CLASS /adit/cl_karta_fix_run IMPLEMENTATION.
     DATA lv_techobj   TYPE string.
     DATA lv_objtype   TYPE c LENGTH 10.
     DATA lv_text      TYPE c LENGTH 40.
+    DATA lv_long      TYPE string.
     DATA lt_notif     TYPE TABLE FOR CREATE i_maintenancenotificationtp_3\\maintenancenotification.
     DATA lt_item      TYPE TABLE FOR CREATE i_maintenancenotificationtp_3\\maintenancenotification\_item.
 
@@ -132,20 +133,46 @@ CLASS /adit/cl_karta_fix_run IMPLEMENTATION.
         AND NotifProcessingPhase < '4'
       INTO @DATA(lv_open).
     IF sy-subrc = 0.
+      DATA(lv_open_no) = condense( |{ lv_open ALPHA = OUT }| ).
       rs_result = VALUE #( ok       = abap_true
-                           document = |{ lv_open ALPHA = OUT }|
-                           message  = |Notification { lv_open ALPHA = OUT } is already open on { ls_params-asset }| ).
+                           document = lv_open_no
+                           message  = |Notification { lv_open_no } is already open on { ls_params-asset }| ).
       RETURN.
     ENDIF.
 
-    lv_text = COND #( WHEN ls_params-description IS NOT INITIAL THEN ls_params-description
-                      ELSE is_rec-fix_descr ).
+    " Short text holds 40 characters; the full description goes to the long text,
+    " with the diagnosis so the planner sees why the notification exists
+    DATA(lv_description) = COND string( WHEN ls_params-description IS NOT INITIAL THEN ls_params-description
+                                        ELSE is_rec-fix_descr ).
+    lv_text = lv_description.
+    lv_long = lv_description.
+    IF is_rec-root_cause IS NOT INITIAL.
+      " Texts, not codes, in the user's language; the code only if no text exists
+      SELECT SINGLE RootCauseClassText FROM /adit/i_karta_causetext
+        WHERE RootCauseClass = @is_rec-root_cause_class AND Language = @sy-langu
+        INTO @DATA(lv_cause_text).
+      SELECT SINGLE ConfidenceText FROM /adit/i_karta_conftext
+        WHERE Confidence = @is_rec-confidence AND Language = @sy-langu
+        INTO @DATA(lv_conf_text).
+      DATA(lv_cause) = COND string( WHEN lv_cause_text IS NOT INITIAL THEN lv_cause_text
+                                    ELSE is_rec-root_cause_class ).
+      DATA(lv_conf)  = COND string( WHEN lv_conf_text IS NOT INITIAL THEN lv_conf_text
+                                    ELSE is_rec-confidence ).
+      lv_long = |{ lv_long }{ cl_abap_char_utilities=>newline }{ cl_abap_char_utilities=>newline }| &&
+                |Diagnosis (cause: { lv_cause }, confidence: { lv_conf }): { is_rec-root_cause }|.
+    ENDIF.
+    " People know the finding reference; Karta's internal IDs stay out of the text
+    lv_long = |{ lv_long }{ cl_abap_char_utilities=>newline }{ cl_abap_char_utilities=>newline }| &&
+              |Raised by Karta| &&
+              |{ COND string( WHEN is_rec-external_ref IS NOT INITIAL THEN | from { is_rec-external_ref }| ) }| &&
+              |, run by { sy-uname }.|.
 
-    lt_notif = VALUE #( ( %cid                      = 'NOTIF'
-                          NotificationType          = lv_type
-                          NotificationText          = lv_text
-                          TechnicalObject           = lv_techobj
-                          TechObjIsEquipOrFuncnlLoc = lv_objtype ) ).
+    lt_notif = VALUE #( ( %cid                         = 'NOTIF'
+                          NotificationType             = lv_type
+                          NotificationText             = lv_text
+                          MaintRequestEditableLongText = lv_long
+                          TechnicalObject              = lv_techobj
+                          TechObjIsEquipOrFuncnlLoc    = lv_objtype ) ).
 
     " Damage code only when it maps to a code configured in the PM catalogue
     IF ls_params-damage_code IS NOT INITIAL.
@@ -163,7 +190,8 @@ CLASS /adit/cl_karta_fix_run IMPLEMENTATION.
 
     MODIFY ENTITIES OF i_maintenancenotificationtp_3
       ENTITY MaintenanceNotification
-        CREATE FIELDS ( NotificationType NotificationText TechnicalObject TechObjIsEquipOrFuncnlLoc )
+        CREATE FIELDS ( NotificationType NotificationText MaintRequestEditableLongText
+                        TechnicalObject TechObjIsEquipOrFuncnlLoc )
           WITH lt_notif
         CREATE BY \_Item FIELDS ( MaintNotifItemText MaintNotifDamageCodeGroup MaintNotificationDamageCode )
           WITH lt_item
@@ -206,9 +234,11 @@ CLASS /adit/cl_karta_fix_run IMPLEMENTATION.
       RETURN.
     ENDIF.
 
+    " ALPHA = OUT keeps the field length; condense drops the padding blanks
+    DATA(lv_number) = condense( |{ ls_key-MaintenanceNotification ALPHA = OUT }| ).
     rs_result = VALUE #( ok       = abap_true
-                         document = |{ ls_key-MaintenanceNotification ALPHA = OUT }|
-                         message  = |Notification { ls_key-MaintenanceNotification ALPHA = OUT } created on { ls_params-asset }| ).
+                         document = lv_number
+                         message  = |Notification { lv_number } created on { ls_params-asset }| ).
   ENDMETHOD.
 
 

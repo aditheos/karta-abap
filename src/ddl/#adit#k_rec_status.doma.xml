@@ -43,6 +43,18 @@
      <DOMVALUE_L>FAILED</DOMVALUE_L>
      <DDTEXT>Fix failed</DDTEXT>
     </DD07V>
+    <DD07V>
+     <VALPOS>0006</VALPOS>
+     <DDLANGUAGE>E</DDLANGUAGE>
+     <DOMVALUE_L>HANDED_OFF</DOMVALUE_L>
+     <DDTEXT>Handed off to another team (ticket)</DDTEXT>
+    </DD07V>
+    <DD07V>
+     <VALPOS>0007</VALPOS>
+     <DDLANGUAGE>E</DDLANGUAGE>
+     <DOMVALUE_L>CONFIRMED</DOMVALUE_L>
+     <DDTEXT>Confirmed - no further work</DDTEXT>
+    </DD07V>
    </DD07V_TAB>
   </asx:values>
  </asx:abap>

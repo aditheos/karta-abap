@@ -11,52 +11,92 @@ annotate entity /ADIT/C_KARTAREC with
                { id: 'Diagnosis', purpose: #STANDARD, type: #FIELDGROUP_REFERENCE,
                  targetQualifier: 'Diagnosis', label: 'Diagnosis', position: 20 },
                { id: 'Result', purpose: #STANDARD, type: #FIELDGROUP_REFERENCE,
-                 targetQualifier: 'Result', label: 'Result in SAP', position: 30 } ]
+                 targetQualifier: 'Result', label: 'Result', position: 30 } ]
   @UI.hidden: true
   RecommendationId;
 
-  @UI.fieldGroup: [{ qualifier: 'Result', position: 60, label: 'Karta exception' }]
+  // Internal link to Karta's exception record: the sync needs it, people don't
+  @UI.hidden: true
   ExceptionId;
 
   @UI.identification: [{ position: 50, label: 'Reference' }]
   ExternalRef;
 
+  // Code fields show their text only; the text fields themselves stay hidden
   @UI.lineItem: [{ position: 20, label: 'Source' }]
   @UI.identification: [{ position: 40, label: 'Source' }]
+  @UI.textArrangement: #TEXT_ONLY
   SourceType;
+
+  @UI.hidden: true
+  SourceTypeText;
 
   @UI.lineItem: [{ position: 30, label: 'Object type' }]
   @UI.identification: [{ position: 30, label: 'Object type' }]
+  @UI.textArrangement: #TEXT_ONLY
   ObjectType;
 
+  @UI.hidden: true
+  ObjectTypeText;
+
+  // Object shows as "Electric motor (217100024)" where SAP has a description
   @UI.lineItem: [{ position: 40, label: 'Object' }]
   @UI.identification: [{ position: 20, label: 'Object' }]
   @UI.selectionField: [{ position: 30 }]
+  @UI.textArrangement: #TEXT_FIRST
   ObjectKey;
 
+  @UI.hidden: true
+  ObjectText;
+
+  // Buttons are enabled per row by the destination (see the behavior's instance features)
   @UI.lineItem: [{ position: 10, label: 'Fix' },
                  { type: #FOR_ACTION, dataAction: 'run', label: 'Run fix' },
+                 { type: #FOR_ACTION, dataAction: 'confirm', label: 'Confirm' },
+                 { type: #FOR_ACTION, dataAction: 'handOff', label: 'Hand off' },
                  { type: #FOR_ACTION, dataAction: 'reject', label: 'Reject' }]
   @UI.identification: [{ position: 10, label: 'Fix' },
                        { type: #FOR_ACTION, dataAction: 'run', label: 'Run fix' },
+                       { type: #FOR_ACTION, dataAction: 'confirm', label: 'Confirm' },
+                       { type: #FOR_ACTION, dataAction: 'handOff', label: 'Hand off' },
                        { type: #FOR_ACTION, dataAction: 'reject', label: 'Reject' }]
   @UI.selectionField: [{ position: 20 }]
+  @UI.textArrangement: #TEXT_ONLY
   FixId;
 
-  @UI.lineItem: [{ position: 50, label: 'What Karta proposes' }]
-  @UI.identification: [{ position: 15, label: 'What Karta proposes' }]
+  @UI.hidden: true
   FixDescription;
 
-  @UI.identification: [{ position: 60, label: 'Parameters' }]
+  @UI.lineItem: [{ position: 15, label: 'Done by' }]
+  @UI.identification: [{ position: 15, label: 'Done by' }]
+  @UI.textArrangement: #TEXT_ONLY
+  Destination;
+
+  @UI.hidden: true
+  DestinationText;
+
+  // Raw JSON stays for the fix run; people see FixParametersText
+  @UI.hidden: true
   FixParameters;
+
+  @UI.identification: [{ position: 60, label: 'Parameters' }]
+  FixParametersText;
 
   @UI.lineItem: [{ position: 60, label: 'Cause class' }]
   @UI.fieldGroup: [{ qualifier: 'Diagnosis', position: 10, label: 'Cause class' }]
+  @UI.textArrangement: #TEXT_ONLY
   RootCauseClass;
+
+  @UI.hidden: true
+  RootCauseClassText;
 
   @UI.lineItem: [{ position: 70, label: 'Confidence' }]
   @UI.fieldGroup: [{ qualifier: 'Diagnosis', position: 20, label: 'Confidence' }]
+  @UI.textArrangement: #TEXT_ONLY
   Confidence;
+
+  @UI.hidden: true
+  ConfidenceText;
 
   @UI.fieldGroup: [{ qualifier: 'Diagnosis', position: 30, label: 'Root cause' }]
   @UI.multiLineText: true
@@ -69,7 +109,11 @@ annotate entity /ADIT/C_KARTAREC with
   @UI.lineItem: [{ position: 80, label: 'Status', criticality: 'StatusCriticality' }]
   @UI.fieldGroup: [{ qualifier: 'Result', position: 10, label: 'Status', criticality: 'StatusCriticality' }]
   @UI.selectionField: [{ position: 10 }]
+  @UI.textArrangement: #TEXT_ONLY
   Status;
+
+  @UI.hidden: true
+  StatusText;
 
   @UI.hidden: true
   StatusCriticality;
@@ -77,20 +121,31 @@ annotate entity /ADIT/C_KARTAREC with
   @UI.hidden: true
   AckSent;
 
-  @UI.fieldGroup: [{ qualifier: 'Result', position: 70, label: 'Outcome sent to Karta' }]
+  @UI.fieldGroup: [{ qualifier: 'Result', position: 100, label: 'Outcome sent to Karta' }]
   OutcomeSent;
 
   @UI.lineItem: [{ position: 90, label: 'SAP document' }]
   @UI.fieldGroup: [{ qualifier: 'Result', position: 20, label: 'SAP document' }]
   SapDocument;
 
-  @UI.fieldGroup: [{ qualifier: 'Result', position: 30, label: 'Message' }]
+  @UI.fieldGroup: [{ qualifier: 'Result', position: 50, label: 'Message' }]
   ResultMessage;
 
-  @UI.fieldGroup: [{ qualifier: 'Result', position: 40, label: 'Processed by' }]
+  @UI.fieldGroup: [{ qualifier: 'Result', position: 30, label: 'Ticket type' }]
+  @UI.textArrangement: #TEXT_ONLY
+  TicketType;
+
+  @UI.hidden: true
+  TicketTypeText;
+
+  @UI.lineItem: [{ position: 95, label: 'Ticket' }]
+  @UI.fieldGroup: [{ qualifier: 'Result', position: 40, label: 'Ticket number' }]
+  TicketRef;
+
+  @UI.fieldGroup: [{ qualifier: 'Result', position: 60, label: 'Processed by' }]
   ProcessedBy;
 
-  @UI.fieldGroup: [{ qualifier: 'Result', position: 50, label: 'Processed at' }]
+  @UI.fieldGroup: [{ qualifier: 'Result', position: 70, label: 'Processed at' }]
   ProcessedAt;
 
   @UI.lineItem: [{ position: 100, label: 'Received' }]

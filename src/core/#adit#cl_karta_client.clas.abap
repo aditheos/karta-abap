@@ -18,6 +18,8 @@ CLASS /adit/cl_karta_client DEFINITION
         object_key        TYPE string,
         fix_id            TYPE string,
         fix_description   TYPE string,
+        "! Who carries the fix out (ADR-010); decides the buttons, never what is runnable
+        destination       TYPE string,
         parameters        TYPE REF TO data,
         root_cause_class  TYPE string,
         confidence        TYPE string,
@@ -27,13 +29,16 @@ CLASS /adit/cl_karta_client DEFINITION
       END OF ty_recommendation,
       tt_recommendation TYPE STANDARD TABLE OF ty_recommendation WITH EMPTY KEY,
 
-      "! RECEIVED, EXECUTED, REJECTED or FAILED
+      "! RECEIVED, EXECUTED, REJECTED, FAILED, HANDED_OFF or CONFIRMED.
+      "! ticket_type / ticket_ref only for HANDED_OFF (empty fields aren't sent).
       BEGIN OF ty_outcome,
         status       TYPE string,
         executed_by  TYPE string,
         executed_at  TYPE string,
         sap_document TYPE string,
         message      TYPE string,
+        ticket_type  TYPE string,
+        ticket_ref   TYPE string,
       END OF ty_outcome,
 
       BEGIN OF ty_pushed_exception,
@@ -63,7 +68,7 @@ CLASS /adit/cl_karta_client DEFINITION
       END OF ty_push_result,
       tt_push_result TYPE STANDARD TABLE OF ty_push_result WITH EMPTY KEY.
 
-    CONSTANTS addon_version TYPE string VALUE '0.1.0'.
+    CONSTANTS addon_version TYPE string VALUE '0.3.0'.
 
     "! @parameter iv_cfg_id | Settings row in /ADIT/KCFG
     "! @raising /adit/cx_karta | Settings missing or inactive
@@ -77,7 +82,8 @@ CLASS /adit/cl_karta_client DEFINITION
       RETURNING VALUE(rt_recommendations) TYPE tt_recommendation
       RAISING   /adit/cx_karta.
 
-    "! Report RECEIVED, or what the person did (EXECUTED / REJECTED / FAILED)
+    "! Report RECEIVED, or what the person did (EXECUTED / REJECTED / FAILED / HANDED_OFF /
+    "! CONFIRMED)
     METHODS report_outcome
       IMPORTING iv_recommendation_id TYPE csequence
                 is_outcome           TYPE ty_outcome
