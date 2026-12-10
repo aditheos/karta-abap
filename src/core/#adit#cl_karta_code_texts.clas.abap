@@ -55,10 +55,17 @@ CLASS /adit/cl_karta_code_texts IMPLEMENTATION.
     DATA(lv_rules_added) = sy-dbcnt.
 
     " Extractors: delivered switched off; the customer activates each source in /ADIT/KEXTR.
-    " The IDoc filter /ADIT/KIDOCF is delivered empty (opt-in: nothing is sent without a rule).
+    " The filters /ADIT/KIDOCF and /ADIT/KBALF are delivered empty (opt-in: nothing is sent
+    " without a rule).
     DATA lt_extr TYPE STANDARD TABLE OF /adit/kextr WITH EMPTY KEY.
     lt_extr = VALUE #( ( source_type   = 'IDOC'
                          class_name    = '/ADIT/CL_KARTA_EXTRACT_IDOC'
+                         is_active     = abap_false
+                         lookback_days = 7
+                         min_age       = 30
+                         max_per_run   = 100 )
+                       ( source_type   = 'APPLICATION_LOG'
+                         class_name    = '/ADIT/CL_KARTA_EXTRACT_APPLOG'
                          is_active     = abap_false
                          lookback_days = 7
                          min_age       = 30

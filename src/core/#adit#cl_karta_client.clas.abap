@@ -209,8 +209,11 @@ CLASS /adit/cl_karta_client IMPLEMENTATION.
     lo_http->close( ).
 
     IF lv_code < 200 OR lv_code >= 300.
+      " Status and body go along, so callers can tell e.g. 'not found' from other errors
       RAISE EXCEPTION TYPE /adit/cx_karta MESSAGE e004(/adit/karta)
-        WITH lv_code iv_path rv_body.
+        WITH lv_code iv_path rv_body
+        EXPORTING http_status = lv_code
+                  response    = rv_body.
     ENDIF.
   ENDMETHOD.
 

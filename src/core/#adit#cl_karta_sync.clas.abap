@@ -154,7 +154,15 @@ CLASS /adit/cl_karta_sync IMPLEMENTATION.
           COMMIT WORK.
           cs_result-outcomes_sent += 1.
         CATCH /adit/cx_karta INTO DATA(lx_out).
-          APPEND |{ ls_done-rec_id }: { lx_out->get_text( ) }| TO cs_result-errors.
+          IF lx_out->http_status = 404 AND lx_out->response CS 'Recommendation not found'.
+            " Karta no longer has this recommendation (e.g. removed in Karta): retrying
+            " cannot succeed, so stop sending it. Other errors are retried next run.
+            UPDATE /adit/krec SET outcome_sent = @abap_true WHERE rec_id = @ls_done-rec_id.
+            COMMIT WORK.
+            APPEND |{ ls_done-rec_id }: not in Karta any more, outcome not sent| TO cs_result-errors.
+          ELSE.
+            APPEND |{ ls_done-rec_id }: { lx_out->get_text( ) }| TO cs_result-errors.
+          ENDIF.
       ENDTRY.
     ENDLOOP.
   ENDMETHOD.
