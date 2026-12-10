@@ -1,0 +1,35 @@
+{
+  "formatVersion": "2",
+  "header": {
+    "description": "Karta Clear Push Log",
+    "originalLanguage": "en"
+  },
+  "generalInformation": {
+    "appType": "transaction",
+    "catalogId": "/ADIT/TC_KARTA",
+    "transaction": "/ADIT/KCLEARPUSHLOG",
+    "information": "Karta Clear Push Log",
+    "targetMappingTitle": "Karta Clear Push Log"
+  },
+  "navigation": {
+    "targetMappingId": "/ADIT/BD92A4F34AAC4FD7_TM",
+    "semanticObject": "AditKartaClearPushLog",
+    "action": "process",
+    "desktop": true,
+    "tablet": true,
+    "additionalParameterHandling": "notAllowed"
+  },
+  "tiles": [
+    {
+      "id": "02FFC32F85B51FD1BD929E5BFCE16FD7",
+      "tileType": "static",
+      "isDefault": true,
+      "standard": {
+        "title": "Push Log",
+        "subtitle": "Clear",
+        "keywords": "/ADIT/KCLEARPUSHLOG, Clear Push Log",
+        "icon": "sap-icon://clear-all"
+      }
+    }
+  ]
+}

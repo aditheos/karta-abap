@@ -1,0 +1,35 @@
+{
+  "formatVersion": "2",
+  "header": {
+    "description": "Karta: Manage Damage code mapping",
+    "originalLanguage": "en"
+  },
+  "generalInformation": {
+    "appType": "transaction",
+    "catalogId": "/ADIT/TC_KARTA",
+    "transaction": "/ADIT/KDMG_U",
+    "information": "Karta: Manage Damage code mapping",
+    "targetMappingTitle": "Karta: Manage Damage code mapping"
+  },
+  "navigation": {
+    "targetMappingId": "/ADIT/BCC635DFAC0D0FD7_TM",
+    "semanticObject": "AditKartaDamageCode",
+    "action": "manage",
+    "desktop": true,
+    "tablet": true,
+    "additionalParameterHandling": "notAllowed"
+  },
+  "tiles": [
+    {
+      "id": "02FFC32F85B51FD1BCC62683B5C40FD7",
+      "tileType": "static",
+      "isDefault": true,
+      "standard": {
+        "title": "Damage Code Mapping",
+        "subtitle": "Manage",
+        "keywords": "/ADIT/KDMG_U, Damage Code, Mapping",
+        "icon": "sap-icon://customize"
+      }
+    }
+  ]
+}

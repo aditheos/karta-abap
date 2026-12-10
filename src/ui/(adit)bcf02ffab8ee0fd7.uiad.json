@@ -1,0 +1,35 @@
+{
+  "formatVersion": "2",
+  "header": {
+    "description": "Karta: Display connection settings",
+    "originalLanguage": "en"
+  },
+  "generalInformation": {
+    "appType": "transaction",
+    "catalogId": "/ADIT/TC_KARTA",
+    "transaction": "/ADIT/KPAMAP_U",
+    "information": "Karta: Manage Rules for business process area",
+    "targetMappingTitle": "Karta: Manage Rules for business process area"
+  },
+  "navigation": {
+    "targetMappingId": "/ADIT/BCF02FFAB8EE0FD7_TM",
+    "semanticObject": "AditKartaMapProcessArea",
+    "action": "manage",
+    "desktop": true,
+    "tablet": true,
+    "additionalParameterHandling": "notAllowed"
+  },
+  "tiles": [
+    {
+      "id": "02FFC32F85B51FD1BCF02C8F3F0A4FD7",
+      "tileType": "static",
+      "isDefault": true,
+      "standard": {
+        "title": "Process Area Rules",
+        "subtitle": "Manage",
+        "keywords": "/ADIT/KPAMAP_U,Karta,Rule,Process,Map,Area",
+        "icon": "sap-icon://developer-settings"
+      }
+    }
+  ]
+}

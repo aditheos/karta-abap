@@ -14,11 +14,35 @@ DATA:  BEGIN OF STATUS_/ADIT/KDMG                    .   "state vector
 DATA:  END OF STATUS_/ADIT/KDMG                    .
 CONTROLS: TCTRL_/ADIT/KDMG
             TYPE TABLEVIEW USING SCREEN '0002'.
+*...processing: /ADIT/KEXTR.....................................*
+DATA:  BEGIN OF STATUS_/ADIT/KEXTR                   .   "state vector
+         INCLUDE STRUCTURE VIMSTATUS.
+DATA:  END OF STATUS_/ADIT/KEXTR                   .
+CONTROLS: TCTRL_/ADIT/KEXTR
+            TYPE TABLEVIEW USING SCREEN '0004'.
+*...processing: /ADIT/KIDOCF....................................*
+DATA:  BEGIN OF STATUS_/ADIT/KIDOCF                  .   "state vector
+         INCLUDE STRUCTURE VIMSTATUS.
+DATA:  END OF STATUS_/ADIT/KIDOCF                  .
+CONTROLS: TCTRL_/ADIT/KIDOCF
+            TYPE TABLEVIEW USING SCREEN '0005'.
+*...processing: /ADIT/KPAMAP....................................*
+DATA:  BEGIN OF STATUS_/ADIT/KPAMAP                  .   "state vector
+         INCLUDE STRUCTURE VIMSTATUS.
+DATA:  END OF STATUS_/ADIT/KPAMAP                  .
+CONTROLS: TCTRL_/ADIT/KPAMAP
+            TYPE TABLEVIEW USING SCREEN '0003'.
 *.........table declarations:.................................*
 TABLES: */ADIT/KCFG                    .
 TABLES: */ADIT/KDMG                    .
+TABLES: */ADIT/KEXTR                   .
+TABLES: */ADIT/KIDOCF                  .
+TABLES: */ADIT/KPAMAP                  .
 TABLES: /ADIT/KCFG                     .
 TABLES: /ADIT/KDMG                     .
+TABLES: /ADIT/KEXTR                    .
+TABLES: /ADIT/KIDOCF                   .
+TABLES: /ADIT/KPAMAP                   .
 
 * general table data declarations..............
   INCLUDE LSVIMTDT                                .

@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_SUSO" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <TOBJ>
+    <OBJCT>/ADIT/KREC</OBJCT>
+    <FIEL1>/ADIT/KPA</FIEL1>
+    <FIEL2>/ADIT/KST</FIEL2>
+    <FIEL3>ACTVT</FIEL3>
+    <OCLSS>AAAB</OCLSS>
+   </TOBJ>
+   <TOBJT>
+    <LANGU>E</LANGU>
+    <OBJECT>/ADIT/KREC</OBJECT>
+    <TTEXT>Karta Recommendation Authorization Object</TTEXT>
+   </TOBJT>
+   <TOBJVORFLG>
+    <OBJCT>/ADIT/KREC</OBJCT>
+    <FLAG3>N</FLAG3>
+    <FLAG4>A</FLAG4>
+    <FLAG5>A</FLAG5>
+   </TOBJVORFLG>
+   <TACTZ>
+    <TACTZ>
+     <BROBJ>/ADIT/KREC</BROBJ>
+     <ACTVT>03</ACTVT>
+    </TACTZ>
+    <TACTZ>
+     <BROBJ>/ADIT/KREC</BROBJ>
+     <ACTVT>16</ACTVT>
+    </TACTZ>
+   </TACTZ>
+  </asx:values>
+ </asx:abap>
+</abapGit>

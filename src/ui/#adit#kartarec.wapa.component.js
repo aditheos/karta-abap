@@ -1,0 +1,2 @@
+sap.ui.define(["sap/fe/core/AppComponent"],function(e){"use strict";return e.extend("aditheos.karta.recommendations.Component",{metadata:{manifest:"json"}})});                                                                                                
+//# sourceMappingURL=Component.js.map                                                                                                                                                                                                                          

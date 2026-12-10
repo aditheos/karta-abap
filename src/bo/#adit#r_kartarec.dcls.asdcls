@@ -1,0 +1,8 @@
+@EndUserText.label: 'Karta recommendation: access by process area'
+@MappingRole: true
+define role /ADIT/R_KARTAREC {
+  // ADR-011: a user sees a recommendation only for the business process areas
+  // and exception sources granted in authorisation object /ADIT/KREC (display)
+  grant select on /ADIT/R_KARTAREC
+    where ( ProcessArea, SourceType ) = aspect pfcg_auth( /ADIT/KREC, /ADIT/KPA, /ADIT/KST, ACTVT = '03' );
+}

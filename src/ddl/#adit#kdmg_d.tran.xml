@@ -15,7 +15,7 @@
    <TSTCT>
     <SPRSL>E</SPRSL>
     <TCODE>/ADIT/KDMG_D</TCODE>
-    <TTEXT>Karta: Display Damage code to PM catalogue code</TTEXT>
+    <TTEXT>Karta: Display Damage Code Mapping</TTEXT>
    </TSTCT>
    <TSTCP>
     <TCODE>/ADIT/KDMG_D</TCODE>

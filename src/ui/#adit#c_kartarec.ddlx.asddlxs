@@ -31,6 +31,16 @@ annotate entity /ADIT/C_KARTAREC with
   @UI.hidden: true
   SourceTypeText;
 
+  // Business process area (ADR-011): what people filter by and what authorisation checks
+  @UI.lineItem: [{ position: 25, label: 'Area' }]
+  @UI.identification: [{ position: 45, label: 'Area' }]
+  @UI.selectionField: [{ position: 5 }]
+  @UI.textArrangement: #TEXT_ONLY
+  ProcessArea;
+
+  @UI.hidden: true
+  ProcessAreaText;
+
   @UI.lineItem: [{ position: 30, label: 'Object type' }]
   @UI.identification: [{ position: 30, label: 'Object type' }]
   @UI.textArrangement: #TEXT_ONLY

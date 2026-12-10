@@ -1,7 +1,8 @@
 *&---------------------------------------------------------------------*
-*& Karta: sync recommendations with Karta (Mode 1)
+*& Karta: sync with Karta (Mode 1)
 *& Schedule in SM36 every few minutes (see /ADIT/KCFG-POLL_MINUTES).
-*& Collects new fix recommendations and reports outcomes back to Karta.
+*& Sends new exceptions from the active extractors (/ADIT/KEXTR), collects
+*& fix recommendations and reports outcomes back to Karta.
 *& It never runs a fix: a person does, from the Karta recommendations app.
 *&---------------------------------------------------------------------*
 REPORT /adit/karta_sync.
@@ -15,7 +16,9 @@ START-OF-SELECTION.
       MESSAGE gx_error TYPE 'E'.
   ENDTRY.
 
-  WRITE: / 'Recommendations collected:', gs_result-collected,
+  WRITE: / 'Exceptions found (new):   ', gs_result-exceptions_found,
+         / 'Exceptions sent to Karta: ', gs_result-exceptions_sent,
+         / 'Recommendations collected:', gs_result-collected,
          / 'Acknowledged to Karta:    ', gs_result-acknowledged,
          / 'Outcomes reported:        ', gs_result-outcomes_sent.
 

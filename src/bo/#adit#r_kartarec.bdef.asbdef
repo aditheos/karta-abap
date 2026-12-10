@@ -5,15 +5,17 @@ define behavior for /ADIT/R_KARTAREC alias Recommendation
 persistent table /adit/krec
 with additional save
 lock master
-authorization master ( global )
+// ADR-011: authorisation object /ADIT/KREC. Global = may process in any area (ACTVT 16);
+// instance = may process this row's business process area and exception source.
+authorization master ( global, instance )
 etag master LocalLastChanged
 {
   // Rows come from the sync job; people only Run, Confirm, Hand off or Reject them
   internal update;
 
-  field ( readonly ) RecommendationId, ExceptionId, ExternalRef, SourceType, ObjectType, ObjectKey,
-                     FixId, FixDescription, Destination, FixParameters, RootCauseClass, Confidence,
-                     RootCause, Justification, Status, AckSent, OutcomeSent, SapDocument,
+  field ( readonly ) RecommendationId, ExceptionId, ExternalRef, SourceType, ProcessArea, ObjectType,
+                     ObjectKey, FixId, FixDescription, Destination, FixParameters, RootCauseClass,
+                     Confidence, RootCause, Justification, Status, AckSent, OutcomeSent, SapDocument,
                      ResultMessage, TicketType, TicketRef, ProcessedBy, ProcessedAt, CreatedAt,
                      LocalLastChanged, LastChanged;
 
@@ -31,6 +33,7 @@ etag master LocalLastChanged
     ExceptionId      = exception_id;
     ExternalRef      = external_ref;
     SourceType       = source_type;
+    ProcessArea      = process_area;
     ObjectType       = object_type;
     ObjectKey        = object_key;
     FixId            = fix_id;

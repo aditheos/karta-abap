@@ -1,0 +1,33 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_TRAN" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <TSTC>
+    <TCODE>/ADIT/KPAMAP_D</TCODE>
+    <CINFO>Ag==</CINFO>
+   </TSTC>
+   <TSTCC>
+    <TCODE>/ADIT/KPAMAP_D</TCODE>
+    <S_WEBGUI>1</S_WEBGUI>
+    <S_WIN32>X</S_WIN32>
+    <S_PLATIN>X</S_PLATIN>
+   </TSTCC>
+   <TSTCT>
+    <SPRSL>E</SPRSL>
+    <TCODE>/ADIT/KPAMAP_D</TCODE>
+    <TTEXT>Karta: Display Process Area Rules</TTEXT>
+   </TSTCT>
+   <TSTCP>
+    <TCODE>/ADIT/KPAMAP_D</TCODE>
+    <PARAM>/*SM30 VIEWNAME=/ADIT/KPAMAP;SHOW=X;</PARAM>
+   </TSTCP>
+   <HEAD>
+    <NAME>/ADIT/KPAMAP_D</NAME>
+    <TYPE>TR</TYPE>
+    <DISPLAY_NAME>/ADIT/KPAMAP_D</DISPLAY_NAME>
+    <STEXT>Parameter Transaction</STEXT>
+    <CTYPE>P</CTYPE>
+   </HEAD>
+  </asx:values>
+ </asx:abap>
+</abapGit>

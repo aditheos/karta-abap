@@ -1,0 +1,35 @@
+{
+  "formatVersion": "2",
+  "header": {
+    "description": "Karta: Display connection settings",
+    "originalLanguage": "en"
+  },
+  "generalInformation": {
+    "appType": "transaction",
+    "catalogId": "/ADIT/TC_KARTA",
+    "transaction": "/ADIT/KCFG_D",
+    "information": "Karta: Display connection settings",
+    "targetMappingTitle": "Karta: Display connection settings"
+  },
+  "navigation": {
+    "targetMappingId": "/ADIT/BCC07C6A008B8FD7_TM",
+    "semanticObject": "AditKartaConnection",
+    "action": "display",
+    "desktop": true,
+    "tablet": true,
+    "additionalParameterHandling": "notAllowed"
+  },
+  "tiles": [
+    {
+      "id": "02FFC32F85B51FD1BCC0730CADE4CFD7",
+      "tileType": "static",
+      "isDefault": true,
+      "standard": {
+        "title": "Connection Settings",
+        "subtitle": "Display",
+        "keywords": "/ADIT/KCFG_D, Connection, Setting",
+        "icon": "sap-icon://connected"
+      }
+    }
+  ]
+}

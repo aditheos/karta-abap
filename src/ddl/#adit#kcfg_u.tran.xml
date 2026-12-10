@@ -15,7 +15,7 @@
    <TSTCT>
     <SPRSL>E</SPRSL>
     <TCODE>/ADIT/KCFG_U</TCODE>
-    <TTEXT>Karta: Manage connection settings</TTEXT>
+    <TTEXT>Karta: Manage Connection Settings</TTEXT>
    </TSTCT>
    <TSTCP>
     <TCODE>/ADIT/KCFG_U</TCODE>

@@ -1,0 +1,33 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_TRAN" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <TSTC>
+    <TCODE>/ADIT/KEXTR_U</TCODE>
+    <CINFO>Ag==</CINFO>
+   </TSTC>
+   <TSTCC>
+    <TCODE>/ADIT/KEXTR_U</TCODE>
+    <S_WEBGUI>1</S_WEBGUI>
+    <S_WIN32>X</S_WIN32>
+    <S_PLATIN>X</S_PLATIN>
+   </TSTCC>
+   <TSTCT>
+    <SPRSL>E</SPRSL>
+    <TCODE>/ADIT/KEXTR_U</TCODE>
+    <TTEXT>Karta: Manage Exception Source</TTEXT>
+   </TSTCT>
+   <TSTCP>
+    <TCODE>/ADIT/KEXTR_U</TCODE>
+    <PARAM>/*SM30 VIEWNAME=/ADIT/KEXTR;UPDATE=X;</PARAM>
+   </TSTCP>
+   <HEAD>
+    <NAME>/ADIT/KEXTR_U</NAME>
+    <TYPE>TR</TYPE>
+    <DISPLAY_NAME>/ADIT/KEXTR_U</DISPLAY_NAME>
+    <STEXT>Parameter Transaction</STEXT>
+    <CTYPE>P</CTYPE>
+   </HEAD>
+  </asx:values>
+ </asx:abap>
+</abapGit>

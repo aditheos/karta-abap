@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #NOT_REQUIRED
+@AccessControl.authorizationCheck: #CHECK
 @EndUserText.label: 'Karta recommendations'
 @Metadata.allowExtensions: true
 @Search.searchable: true
@@ -13,6 +13,10 @@ define root view entity /ADIT/C_KARTAREC
       @ObjectModel.text.element: [ 'SourceTypeText' ]
       SourceType,
       SourceTypeText,
+      @Consumption.valueHelpDefinition: [{ entity: { name: '/ADIT/I_KARTA_PROCAREATEXT', element: 'ProcessArea' } }]
+      @ObjectModel.text.element: [ 'ProcessAreaText' ]
+      ProcessArea,
+      ProcessAreaText,
       @ObjectModel.text.element: [ 'ObjectTypeText' ]
       ObjectType,
       ObjectTypeText,

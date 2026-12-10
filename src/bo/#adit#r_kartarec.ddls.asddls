@@ -1,9 +1,10 @@
-@AccessControl.authorizationCheck: #NOT_REQUIRED
+@AccessControl.authorizationCheck: #CHECK
 @EndUserText.label: 'Karta recommendation'
 define root view entity /ADIT/R_KARTAREC
   as select from /adit/krec
   // One text source per code category (no shared code table)
   association [0..*] to /ADIT/I_KARTA_SRCTYPETEXT  as _SourceTypeText  on _SourceTypeText.SourceType = $projection.SourceType
+  association [0..*] to /ADIT/I_KARTA_PROCAREATEXT as _ProcessAreaText on _ProcessAreaText.ProcessArea = $projection.ProcessArea
   association [0..*] to /ADIT/I_KARTA_OBJTYPETEXT  as _ObjectTypeText  on _ObjectTypeText.ObjectType = $projection.ObjectType
   association [0..*] to /ADIT/I_KARTA_CAUSETEXT    as _CauseText       on _CauseText.RootCauseClass = $projection.RootCauseClass
   association [0..*] to /ADIT/I_KARTA_CONFTEXT     as _ConfidenceText  on _ConfidenceText.Confidence = $projection.Confidence
@@ -17,6 +18,9 @@ define root view entity /ADIT/R_KARTAREC
       external_ref       as ExternalRef,
       source_type        as SourceType,
       _SourceTypeText[1: Language = $session.system_language].SourceTypeText as SourceTypeText,
+      // Business process area, derived by SAP; checked by authorisation object /ADIT/KREC (ADR-011)
+      process_area       as ProcessArea,
+      _ProcessAreaText[1: Language = $session.system_language].ProcessAreaText as ProcessAreaText,
       object_type        as ObjectType,
       _ObjectTypeText[1: Language = $session.system_language].ObjectTypeText as ObjectTypeText,
       object_key         as ObjectKey,

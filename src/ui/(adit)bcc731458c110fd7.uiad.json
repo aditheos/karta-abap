@@ -1,0 +1,43 @@
+{
+  "formatVersion": "2",
+  "header": {
+    "description": "Karta Recommendation Processing",
+    "originalLanguage": "en"
+  },
+  "generalInformation": {
+    "appType": "ui5",
+    "catalogId": "/ADIT/TC_KARTA",
+    "information": "Fiori",
+    "targetMappingTitle": "Karta Recommendation Processing"
+  },
+  "ui5AppDetails": {
+    "appId": "aditheos.karta.recommendations",
+    "icfPath": "/sap/bc/ui5_ui5/adit/kartarec"
+  },
+  "navigation": {
+    "targetMappingId": "/ADIT/BCC731458C110FD7_TM",
+    "semanticObject": "AditKartaRecommendation",
+    "action": "manage",
+    "desktop": true,
+    "tablet": true,
+    "phone": true
+  },
+  "tiles": [
+    {
+      "id": "02FFC32F85B51FD1BCC7291BE87D0FD7",
+      "tileType": "dynamic",
+      "isDefault": true,
+      "standard": {
+        "title": "Recommendations",
+        "subtitle": "Manage",
+        "information": "Open",
+        "keywords": "Karta, Recommendation, Processing",
+        "icon": "sap-icon://process",
+        "dynamic": {
+          "serviceBaseUrl": "/sap/opu/odata4/adit/ui_kartarec_o4/srvd/adit/ui_kartarec_o4/0001/Recommendation/$count?$filter=Status%20eq%20'NEW'%20or%20Status%20eq%20'FAILED'",
+          "refreshInterval": 300
+        }
+      }
+    }
+  ]
+}

@@ -14,7 +14,11 @@ CLASS /adit/cl_karta_fix_run DEFINITION
     CONSTANTS:
       BEGIN OF fix,
         pm_create_notification TYPE /adit/krec-fix_id VALUE 'PM_CREATE_NOTIFICATION',
+        idoc_reprocess         TYPE /adit/krec-fix_id VALUE 'IDOC_REPROCESS',
       END OF fix.
+
+    "! Fixes implemented outside CORE, created by class name (classic ABAP in /ADIT/KARTA_EXT)
+    CONSTANTS c_idoc_fix_class TYPE seoclsname VALUE '/ADIT/CL_KARTA_FIX_IDOC'.
 
     "! Fixes a person can run from the app. Everything else is acknowledged or rejected.
     CLASS-METHODS is_runnable
@@ -34,11 +38,7 @@ CLASS /adit/cl_karta_fix_run DEFINITION
         damage_code TYPE string,
         description TYPE string,
       END OF ty_notif_params,
-      BEGIN OF ty_result,
-        ok          TYPE abap_boolean,
-        document    TYPE /adit/krec-sap_document,
-        message     TYPE /adit/krec-result_msg,
-      END OF ty_result.
+      ty_result TYPE /adit/if_karta_fix=>ty_result.
 
     DATA mv_rec_id TYPE /adit/krec-rec_id.
 
@@ -48,6 +48,11 @@ CLASS /adit/cl_karta_fix_run DEFINITION
 
     METHODS finish
       IMPORTING is_result TYPE ty_result.
+"! Run a fix whose code lives in another package, by class name
+    METHODS run_external
+      IMPORTING iv_class         TYPE seoclsname
+                is_rec           TYPE /adit/krec
+      RETURNING VALUE(rs_result) TYPE ty_result.
 ENDCLASS.
 
 
@@ -55,7 +60,8 @@ ENDCLASS.
 CLASS /adit/cl_karta_fix_run IMPLEMENTATION.
 
   METHOD is_runnable.
-    rv_runnable = xsdbool( iv_fix_id = fix-pm_create_notification ).
+    rv_runnable = xsdbool( iv_fix_id = fix-pm_create_notification
+                        OR iv_fix_id = fix-idoc_reprocess ).
   ENDMETHOD.
 
 
@@ -81,6 +87,9 @@ CLASS /adit/cl_karta_fix_run IMPLEMENTATION.
         CASE ls_rec-fix_id.
           WHEN fix-pm_create_notification.
             ls_result = create_notification( ls_rec ).
+          WHEN fix-idoc_reprocess.
+            ls_result = run_external( iv_class = c_idoc_fix_class
+                                      is_rec   = ls_rec ).
           WHEN OTHERS.
             MESSAGE e007(/adit/karta) INTO ls_result-message.
         ENDCASE.
@@ -259,4 +268,14 @@ CLASS /adit/cl_karta_fix_run IMPLEMENTATION.
     COMMIT WORK.
   ENDMETHOD.
 
+  METHOD run_external.
+    DATA lo_fix TYPE REF TO /adit/if_karta_fix.
+    TRY.
+        CREATE OBJECT lo_fix TYPE (iv_class).
+      CATCH cx_sy_create_object_error.
+        rs_result-message = |Fix { is_rec-fix_id } is not installed in this system ({ iv_class })|.
+        RETURN.
+    ENDTRY.
+    rs_result = lo_fix->execute( is_rec ).
+  ENDMETHOD.
 ENDCLASS.

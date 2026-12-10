@@ -1,0 +1,35 @@
+{
+  "formatVersion": "2",
+  "header": {
+    "description": "Karta: Display Damage code mapping",
+    "originalLanguage": "en"
+  },
+  "generalInformation": {
+    "appType": "transaction",
+    "catalogId": "/ADIT/TC_KARTA",
+    "transaction": "/ADIT/KDMG_D",
+    "information": "Karta: Display Damage code mapping",
+    "targetMappingTitle": "Karta: Display Damage code mapping"
+  },
+  "navigation": {
+    "targetMappingId": "/ADIT/BCC648CFEB5FCFD7_TM",
+    "semanticObject": "AditKartaDamageCode",
+    "action": "display",
+    "desktop": true,
+    "tablet": true,
+    "additionalParameterHandling": "notAllowed"
+  },
+  "tiles": [
+    {
+      "id": "02FFC32F85B51FD1BCC645AF1CD38FD7",
+      "tileType": "static",
+      "isDefault": true,
+      "standard": {
+        "title": "Damage Code Mapping",
+        "subtitle": "Display",
+        "keywords": "/ADIT/KDMG_D, Damage Code, Mapping",
+        "icon": "sap-icon://customize"
+      }
+    }
+  ]
+}

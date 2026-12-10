@@ -1,0 +1,35 @@
+{
+  "formatVersion": "2",
+  "header": {
+    "description": "Karta: Display IDoc Selection Rules",
+    "originalLanguage": "en"
+  },
+  "generalInformation": {
+    "appType": "transaction",
+    "catalogId": "/ADIT/TC_KARTA",
+    "transaction": "/ADIT/KIDOCF_D",
+    "information": "Karta: Display IDoc Selection Rules",
+    "targetMappingTitle": "Karta: Display IDoc Selection Rules"
+  },
+  "navigation": {
+    "targetMappingId": "/ADIT/BD92833173DACFD7_TM",
+    "semanticObject": "AditKartaIDocSelectionRule",
+    "action": "display",
+    "desktop": true,
+    "tablet": true,
+    "additionalParameterHandling": "notAllowed"
+  },
+  "tiles": [
+    {
+      "id": "02FFC32F85B51FD1BD92824CDCFCCFD7",
+      "tileType": "static",
+      "isDefault": true,
+      "standard": {
+        "title": "IDoc Selection Rules",
+        "subtitle": "Display",
+        "keywords": "/ADIT/KIDOCF_D, IDoc, Selection, Rules",
+        "icon": "sap-icon://documents"
+      }
+    }
+  ]
+}

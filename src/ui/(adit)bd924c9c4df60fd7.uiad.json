@@ -1,0 +1,35 @@
+{
+  "formatVersion": "2",
+  "header": {
+    "description": "Karta: Manage Exception Source",
+    "originalLanguage": "en"
+  },
+  "generalInformation": {
+    "appType": "transaction",
+    "catalogId": "/ADIT/TC_KARTA",
+    "transaction": "/ADIT/KEXTR_U",
+    "information": "Karta: Manage Exception Source",
+    "targetMappingTitle": "Karta: Manage Exception Source"
+  },
+  "navigation": {
+    "targetMappingId": "/ADIT/BD924C9C4DF60FD7_TM",
+    "semanticObject": "AditKartaExceptionSource",
+    "action": "manage",
+    "desktop": true,
+    "tablet": true,
+    "additionalParameterHandling": "notAllowed"
+  },
+  "tiles": [
+    {
+      "id": "02FFC32F85B51FD1BD924BCD3AD2CFD7",
+      "tileType": "static",
+      "isDefault": true,
+      "standard": {
+        "title": "Exception Source",
+        "subtitle": "Manage",
+        "keywords": "/ADIT/KEXTR_U, Exception, Source",
+        "icon": "sap-icon://it-system"
+      }
+    }
+  ]
+}

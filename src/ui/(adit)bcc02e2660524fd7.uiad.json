@@ -1,0 +1,35 @@
+{
+  "formatVersion": "2",
+  "header": {
+    "description": "Karta: Manage connection settings",
+    "originalLanguage": "en"
+  },
+  "generalInformation": {
+    "appType": "transaction",
+    "catalogId": "/ADIT/TC_KARTA",
+    "transaction": "/ADIT/KCFG_U",
+    "information": "Karta: Manage connection settings",
+    "targetMappingTitle": "Karta: Manage connection settings"
+  },
+  "navigation": {
+    "targetMappingId": "/ADIT/BCC02E2660524FD7_TM",
+    "semanticObject": "AditKartaConnection",
+    "action": "manage",
+    "desktop": true,
+    "tablet": true,
+    "additionalParameterHandling": "notAllowed"
+  },
+  "tiles": [
+    {
+      "id": "02FFC32F85B51FD1BCC011F54E750FD7",
+      "tileType": "static",
+      "isDefault": true,
+      "standard": {
+        "title": "Connection Settings",
+        "subtitle": "Manage",
+        "keywords": "/ADIT/KCFG_U, Karta, Manage, Connection, Setting",
+        "icon": "sap-icon://connected"
+      }
+    }
+  ]
+}

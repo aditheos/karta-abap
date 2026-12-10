@@ -3,10 +3,17 @@
 "! process (bgPF, same user) that runs the fix and records the result.
 "! Confirm records a person's decision, or work they do in SAP themselves (ADR-010).
 "! Hand off records the ticket the person raised for a fix that isn't done in SAP.
+"! Who may do it: authorisation object /ADIT/KREC, ACTVT 16, per business process area and
+"! exception source (ADR-011). Which rows a person sees: access control /ADIT/R_KARTAREC.
 CLASS lhc_recommendation DEFINITION INHERITING FROM cl_abap_behavior_handler.
   PRIVATE SECTION.
+    CONSTANTS c_actvt_process TYPE activ_auth VALUE '16'.
+
     METHODS get_global_authorizations FOR GLOBAL AUTHORIZATION
       IMPORTING REQUEST requested_authorizations FOR Recommendation RESULT result.
+
+    METHODS get_instance_authorizations FOR INSTANCE AUTHORIZATION
+      IMPORTING keys REQUEST requested_authorizations FOR Recommendation RESULT result.
 
     METHODS get_instance_features FOR INSTANCE FEATURES
       IMPORTING keys REQUEST requested_features FOR Recommendation RESULT result.
@@ -35,19 +42,57 @@ ENDCLASS.
 CLASS lhc_recommendation IMPLEMENTATION.
 
   METHOD get_global_authorizations.
-    " Access to the app is controlled by its business role (service authorisation)
+    " May the user process recommendations in any area at all? Hides the buttons for display users.
+    AUTHORITY-CHECK OBJECT '/ADIT/KREC'
+      ID '/ADIT/KPA' DUMMY
+      ID '/ADIT/KST' DUMMY
+      ID 'ACTVT'     FIELD c_actvt_process.
+    DATA(lv_auth) = COND #( WHEN sy-subrc = 0 THEN if_abap_behv=>auth-allowed
+                                              ELSE if_abap_behv=>auth-unauthorized ).
+
     IF requested_authorizations-%action-run = if_abap_behv=>mk-on.
-      result-%action-run = if_abap_behv=>auth-allowed.
+      result-%action-run = lv_auth.
     ENDIF.
     IF requested_authorizations-%action-confirm = if_abap_behv=>mk-on.
-      result-%action-confirm = if_abap_behv=>auth-allowed.
+      result-%action-confirm = lv_auth.
     ENDIF.
     IF requested_authorizations-%action-handOff = if_abap_behv=>mk-on.
-      result-%action-handOff = if_abap_behv=>auth-allowed.
+      result-%action-handOff = lv_auth.
     ENDIF.
     IF requested_authorizations-%action-reject = if_abap_behv=>mk-on.
-      result-%action-reject = if_abap_behv=>auth-allowed.
+      result-%action-reject = lv_auth.
     ENDIF.
+  ENDMETHOD.
+
+
+  METHOD get_instance_authorizations.
+    " May the user process this recommendation's business process area and exception source?
+    READ ENTITIES OF /adit/r_kartarec IN LOCAL MODE
+      ENTITY Recommendation
+        FIELDS ( ProcessArea SourceType ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_recs)
+      FAILED failed.
+
+    LOOP AT lt_recs INTO DATA(ls_rec).
+      AUTHORITY-CHECK OBJECT '/ADIT/KREC'
+        ID '/ADIT/KPA' FIELD ls_rec-ProcessArea
+        ID '/ADIT/KST' FIELD ls_rec-SourceType
+        ID 'ACTVT'     FIELD c_actvt_process.
+      DATA(lv_auth) = COND #( WHEN sy-subrc = 0 THEN if_abap_behv=>auth-allowed
+                                                ELSE if_abap_behv=>auth-unauthorized ).
+      APPEND VALUE #( %tky            = ls_rec-%tky
+                      %action-run     = lv_auth
+                      %action-confirm = lv_auth
+                      %action-handOff = lv_auth
+                      %action-reject  = lv_auth ) TO result.
+      IF lv_auth = if_abap_behv=>auth-unauthorized.
+        APPEND VALUE #( %tky = ls_rec-%tky
+                        %msg = new_message_with_text(
+                                 severity = if_abap_behv_message=>severity-error
+                                 text     = |No authorisation for area { ls_rec-ProcessArea }, source { ls_rec-SourceType }| ) )
+          TO reported-recommendation.
+      ENDIF.
+    ENDLOOP.
   ENDMETHOD.
 
 

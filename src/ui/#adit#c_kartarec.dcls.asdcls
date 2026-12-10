@@ -1,0 +1,6 @@
+@EndUserText.label: 'Karta recommendations (app): access'
+@MappingRole: true
+define role /ADIT/C_KARTAREC {
+  grant select on /ADIT/C_KARTAREC
+    where inheriting conditions from entity /ADIT/R_KARTAREC;
+}

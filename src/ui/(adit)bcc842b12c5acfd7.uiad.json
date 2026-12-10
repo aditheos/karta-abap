@@ -1,0 +1,35 @@
+{
+  "formatVersion": "2",
+  "header": {
+    "description": "Karta Sync Recommendation",
+    "originalLanguage": "en"
+  },
+  "generalInformation": {
+    "appType": "transaction",
+    "catalogId": "/ADIT/TC_KARTA",
+    "transaction": "/ADIT/KARTA_SYNC",
+    "information": "Karta Sync Recommendation",
+    "targetMappingTitle": "Karta Sync Recommendation"
+  },
+  "navigation": {
+    "targetMappingId": "/ADIT/BCC842B12C5ACFD7_TM",
+    "semanticObject": "AditKartaSync",
+    "action": "process",
+    "desktop": true,
+    "tablet": true,
+    "additionalParameterHandling": "notAllowed"
+  },
+  "tiles": [
+    {
+      "id": "02FFC32F85B51FD1BCC841ACE37A8FD7",
+      "tileType": "static",
+      "isDefault": true,
+      "standard": {
+        "title": "Sync with Karta",
+        "subtitle": "Run Now",
+        "keywords": "/ADIT/KARTA_SYNC",
+        "icon": "sap-icon://complete"
+      }
+    }
+  ]
+}

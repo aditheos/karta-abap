@@ -1,9 +1,11 @@
-"! <p class="shorttext synchronized">Karta: collect recommendations, report outcomes</p>
-"! One poll cycle, run by job report /ADIT/KARTA_SYNC:
-"! 1. Collect new recommendations into /ADIT/KREC, commit, then acknowledge (RECEIVED).
+"! <p class="shorttext synchronized">Karta: send exceptions, collect recommendations, report outcomes</p>
+"! One cycle, run by job report /ADIT/KARTA_SYNC:
+"! 1. Send new exceptions found by the active extractors (/ADIT/KEXTR) to Karta
+"!    (/ADIT/CL_KARTA_PUSH; each one only once, logged in /ADIT/KPUSH).
+"! 2. Collect new recommendations into /ADIT/KREC, commit, then acknowledge (RECEIVED).
 "!    Karta repeats a recommendation until it is acknowledged, so IDs already stored are
 "!    skipped and only acknowledged again.
-"! 2. Report the outcome of recommendations a person has handled (EXECUTED / REJECTED /
+"! 3. Report the outcome of recommendations a person has handled (EXECUTED / REJECTED /
 "!    FAILED / HANDED_OFF / CONFIRMED) that Karta hasn't been told about yet.
 "! Nothing here runs a fix: a person does, from the Karta recommendations app.
 CLASS /adit/cl_karta_sync DEFINITION
@@ -14,10 +16,12 @@ CLASS /adit/cl_karta_sync DEFINITION
   PUBLIC SECTION.
     TYPES:
       BEGIN OF ty_result,
-        collected     TYPE i,
-        acknowledged  TYPE i,
-        outcomes_sent TYPE i,
-        errors        TYPE string_table,
+        exceptions_found TYPE i,
+        exceptions_sent  TYPE i,
+        collected        TYPE i,
+        acknowledged     TYPE i,
+        outcomes_sent    TYPE i,
+        errors           TYPE string_table,
       END OF ty_result.
 
     "! Status of a recommendation in /ADIT/KREC
@@ -75,6 +79,12 @@ CLASS /adit/cl_karta_sync IMPLEMENTATION.
 
 
   METHOD run.
+    " 1. Send new exceptions from the active extractors (/ADIT/KEXTR)
+    DATA(ls_push) = NEW /adit/cl_karta_push( mo_client )->run( ).
+    rs_result-exceptions_found = ls_push-found.
+    rs_result-exceptions_sent  = ls_push-sent.
+    APPEND LINES OF ls_push-errors TO rs_result-errors.
+    " 2. Collect recommendations, 3. report outcomes
     collect( CHANGING cs_result = rs_result ).
     send_outcomes( CHANGING cs_result = rs_result ).
   ENDMETHOD.
@@ -170,6 +180,11 @@ CLASS /adit/cl_karta_sync IMPLEMENTATION.
       created_at         = lv_now
       local_last_changed = lv_now
       last_changed       = lv_now ).
+    " Business process area for authorisation: derived from SAP data, never taken from Karta
+    rs_row-process_area = NEW /adit/cl_karta_process_area( )->derive(
+                            iv_source_type = rs_row-source_type
+                            iv_object_type = rs_row-object_type
+                            iv_object_key  = rs_row-object_key ).
     IF is_rec-parameters IS BOUND.
       rs_row-fix_params = /ui2/cl_json=>serialize( data        = is_rec-parameters
                                                    pretty_name = /ui2/cl_json=>pretty_mode-low_case ).

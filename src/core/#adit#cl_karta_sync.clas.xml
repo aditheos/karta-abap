@@ -5,7 +5,7 @@
    <VSEOCLASS>
     <CLSNAME>/ADIT/CL_KARTA_SYNC</CLSNAME>
     <LANGU>E</LANGU>
-    <DESCRIPT>Karta: collect recommendations, report outcomes</DESCRIPT>
+    <DESCRIPT>Karta: send exceptions, collect recommendations, report outc</DESCRIPT>
     <STATE>1</STATE>
     <CLSCCINCL>X</CLSCCINCL>
     <FIXPT>X</FIXPT>

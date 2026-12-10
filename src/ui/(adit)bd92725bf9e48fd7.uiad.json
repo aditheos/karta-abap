@@ -1,0 +1,35 @@
+{
+  "formatVersion": "2",
+  "header": {
+    "description": "Karta: Display Exception Source",
+    "originalLanguage": "en"
+  },
+  "generalInformation": {
+    "appType": "transaction",
+    "catalogId": "/ADIT/TC_KARTA",
+    "transaction": "/ADIT/KEXTR_D",
+    "information": "Karta: Display Exception Source",
+    "targetMappingTitle": "Karta: Display Exception Source"
+  },
+  "navigation": {
+    "targetMappingId": "/ADIT/BD92725BF9E48FD7_TM",
+    "semanticObject": "AditKartaExceptionSource",
+    "action": "display",
+    "desktop": true,
+    "tablet": true,
+    "additionalParameterHandling": "notAllowed"
+  },
+  "tiles": [
+    {
+      "id": "02FFC32F85B51FD1BD9270C432B60FD7",
+      "tileType": "static",
+      "isDefault": true,
+      "standard": {
+        "title": "Exception Source",
+        "subtitle": "Display",
+        "keywords": "/ADIT/KEXTR_D, Exception, Source",
+        "icon": "sap-icon://it-system"
+      }
+    }
+  ]
+}

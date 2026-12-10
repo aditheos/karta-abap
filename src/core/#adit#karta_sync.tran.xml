@@ -17,7 +17,7 @@
    <TSTCT>
     <SPRSL>E</SPRSL>
     <TCODE>/ADIT/KARTA_SYNC</TCODE>
-    <TTEXT>Karta: Collect recommendations / send outcomes</TTEXT>
+    <TTEXT>Karta: Collect Recommendations / Send Outcomes</TTEXT>
    </TSTCT>
    <HEAD>
     <NAME>/ADIT/KARTA_SYNC</NAME>
