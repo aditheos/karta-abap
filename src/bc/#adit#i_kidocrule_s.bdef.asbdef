@@ -1,0 +1,111 @@
+managed with additional save implementation in class /ADIT/BP_I_KIDOCRULE_S unique;
+strict;
+with draft;
+define behavior for /ADIT/I_KIDocRule_S alias IDocRuleAll
+draft table /ADIT/D_KIDOCF_S
+with unmanaged save
+lock master total etag LastChangedAtMax
+authorization master( global )
+{
+  field ( readonly )
+   SingletonID;
+
+  field ( features : instance )
+   TransportRequestID;
+
+  field ( notrigger )
+   SingletonID,
+   LastChangedAtMax;
+
+
+  update;
+  internal create;
+  internal delete;
+
+  draft action ( features : instance ) Edit with additional implementation;
+  draft action Activate optimized;
+  draft action Discard;
+  draft action Resume;
+  draft determine action Prepare {
+    validation IDocRule ~ ValidateDataConsistency;
+  }
+  action ( features : instance ) SelectCustomizingTransptReq parameter D_SelectCustomizingTransptReqP result [1] $self;
+
+  association _IDocRule { create ( features : instance ); with draft; }
+
+  validation ValidateTransportRequest on save ##NOT_ASSIGNED_TO_DETACT
+  {
+    create;
+    update;
+  }
+
+  side effects
+  {
+    action SelectCustomizingTransptReq affects
+        $self;
+  }
+
+}
+
+define behavior for /ADIT/I_KIDocRule alias IDocRule ##UNMAPPED_FIELD
+persistent table /ADIT/KIDOCF
+draft table /ADIT/D_KIDOCF
+etag master LocalLastChangedAt
+lock dependent by _IDocRuleAll
+authorization dependent by _IDocRuleAll
+{
+  field ( mandatory : create )
+   Direct,
+   Mestyp,
+   PartnerType,
+   Partner,
+   Status;
+
+  field ( readonly )
+   SingletonID,
+   LastChangedAt,
+   LocalLastChangedAt;
+
+  field ( readonly : update )
+   Direct,
+   Mestyp,
+   PartnerType,
+   Partner,
+   Status;
+
+  field ( notrigger )
+   SingletonID,
+   LastChangedAt,
+   LocalLastChangedAt;
+
+
+  update( features : global );
+  delete( features : global );
+
+  mapping for /ADIT/KIDOCF
+  {
+    Direct = DIRECT;
+    Mestyp = MESTYP;
+    PartnerType = PARTNER_TYPE;
+    Partner = PARTNER;
+    Status = STATUS;
+    InclExcl = INCL_EXCL;
+    LastChangedAt = LAST_CHANGED_AT;
+    LocalLastChangedAt = LOCAL_LAST_CHANGED_AT;
+  }
+
+  association _IDocRuleAll { with draft; }
+
+  validation ValidateTransportRequest on save ##NOT_ASSIGNED_TO_DETACT
+  {
+    create;
+    update;
+    delete;
+  }
+  validation ValidateDataConsistency on save
+  {
+    create;
+    update;
+  }
+
+}

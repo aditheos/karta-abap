@@ -1,0 +1,110 @@
+{
+  "formatVersion": "2",
+  "header": {
+    "description": "Custom Business Configurations",
+    "originalLanguage": "en"
+  },
+  "generalInformation": {
+    "appType": "ui5",
+    "catalogId": "/ADIT/TC_KARTA",
+    "fioriId": "F4579",
+    "supportComponent": "BC-CUS-TOL-MBC",
+    "targetMappingTitle": "Custom Business Configurations"
+  },
+  "ui5AppDetails": {
+    "appId": "nw.core.bct.mbc",
+    "icfPath": "/sap/bc/ui5_ui5/sap/nw_aps_mbc"
+  },
+  "navigation": {
+    "targetMappingId": "/ADIT/BDA6A5907DEB4FD7_TM",
+    "semanticObject": "BusinessConfiguration",
+    "action": "maintain",
+    "desktop": true,
+    "tablet": true,
+    "parameters": [
+      {
+        "name": "TechnicalIdentifier"
+      },
+      {
+        "name": "sap-keep-alive",
+        "defaultValue": "restricted"
+      }
+    ]
+  },
+  "tiles": [
+    {
+      "id": "02FFC32F85B51FD1BDA6A453CBC30FD7",
+      "tileType": "static",
+      "isDefault": true,
+      "standard": {
+        "title": "Custom Business Configurations",
+        "keywords": "Configuration,BC,Expert,Damage Code, Map,Manage",
+        "icon": "sap-icon://customize"
+      }
+    },
+    {
+      "id": "02FFC32F85B51FD1BDD1A5EFE49B4FD7",
+      "tileType": "static",
+      "standard": {
+        "title": "Process Area Rules",
+        "subtitle": "Manage",
+        "keywords": "Configuration,BC,Expert,Manage,Process,Area,Rule",
+        "icon": "sap-icon://developer-settings",
+        "tileNavigationParameters": [
+          {
+            "name": "TechnicalIdentifier",
+            "value": "/ADIT/KPROCAREARULE"
+          }
+        ]
+      }
+    },
+    {
+      "id": "02FFC32F85B51FD1BDD230C4BD88CFD7",
+      "tileType": "static",
+      "standard": {
+        "title": "IDoc Selection Rules",
+        "subtitle": "Manage",
+        "keywords": "Configuration,BC,Expert,Manage,IDoc,Selection,Rule",
+        "icon": "sap-icon://documents",
+        "tileNavigationParameters": [
+          {
+            "name": "TechnicalIdentifier",
+            "value": "/ADIT/KIDOCRULE"
+          }
+        ]
+      }
+    },
+    {
+      "id": "02FFC32F85B51FD1BDD28256F2A80FD7",
+      "tileType": "static",
+      "standard": {
+        "title": "Damage Code Mapping",
+        "subtitle": "Manage",
+        "keywords": "Configuration,BC,Expert,Damage Code, Map,Manage",
+        "icon": "sap-icon://customize",
+        "tileNavigationParameters": [
+          {
+            "name": "TechnicalIdentifier",
+            "value": "/ADIT/KDAMAGECODE"
+          }
+        ]
+      }
+    },
+    {
+      "id": "02FFC32F85B51FD1BDD2F210399C0FD7",
+      "tileType": "static",
+      "standard": {
+        "title": "Application Log Rules",
+        "subtitle": "Manage",
+        "keywords": "Configuration,BC,Expert,Manage,Application,Log,Rule",
+        "icon": "sap-icon://course-book",
+        "tileNavigationParameters": [
+          {
+            "name": "TechnicalIdentifier",
+            "value": "/ADIT/KAPPLOGRULE"
+          }
+        ]
+      }
+    }
+  ]
+}

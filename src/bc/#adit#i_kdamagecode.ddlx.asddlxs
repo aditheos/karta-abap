@@ -1,0 +1,48 @@
+@Metadata.layer: #CUSTOMER
+@UI: {
+  headerInfo: {
+    typeName: 'Damage Code Mapping',
+    typeNamePlural: 'Damage Code Mappings',
+    title: {
+      type: #STANDARD,
+      label: 'Karta: Damage Code Mapping',
+      value: 'KartaCode'
+    }
+  }
+}
+annotate view /ADIT/I_KDamageCode with
+{
+  @UI.identification: [ {
+    position: 1
+  } ]
+  @UI.lineItem: [ {
+    position: 1
+  } ]
+  @UI.facet: [ {
+    id: '/ADIT/I_KDamageCode',
+    purpose: #STANDARD,
+    type: #IDENTIFICATION_REFERENCE,
+    label: 'Karta: Damage Code Mapping',
+    position: 1
+  } ]
+  @EndUserText.label: 'Karta Damage Code'
+  KartaCode;
+
+  @UI.identification: [ {
+    position: 2
+  } ]
+  @UI.lineItem: [ {
+    position: 2
+  } ]
+  @EndUserText.label: 'PM Code Group'
+  CodeGroup;
+
+  @UI.identification: [ {
+    position: 3
+  } ]
+  @UI.lineItem: [ {
+    position: 3
+  } ]
+  @EndUserText.label: 'PM Damage Code'
+  DamageCode;
+}

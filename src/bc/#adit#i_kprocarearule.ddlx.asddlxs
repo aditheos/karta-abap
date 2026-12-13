@@ -1,0 +1,48 @@
+@Metadata.layer: #CUSTOMER
+@UI: {
+  headerInfo: {
+    typeName: 'Process Area Rule',
+    typeNamePlural: 'Process Area Rules',
+    title: {
+      type: #STANDARD,
+      label: 'Karta: Process Area Rules',
+      value: 'SourceType'
+    }
+  }
+}
+annotate view /ADIT/I_KProcAreaRule with
+{
+  @UI.identification: [ {
+    position: 1
+  } ]
+  @UI.lineItem: [ {
+    position: 1
+  } ]
+  @UI.facet: [ {
+    id: '/ADIT/I_KProcAreaRule',
+    purpose: #STANDARD,
+    type: #IDENTIFICATION_REFERENCE,
+    label: 'Karta: Process Area Rules',
+    position: 1
+  } ]
+  @EndUserText.label: 'Exception Source'
+  SourceType;
+
+  @UI.identification: [ {
+    position: 2
+  } ]
+  @UI.lineItem: [ {
+    position: 2
+  } ]
+  @EndUserText.label: 'Qualifier (message type, log object)'
+  Qualifier;
+
+  @UI.identification: [ {
+    position: 3
+  } ]
+  @UI.lineItem: [ {
+    position: 3
+  } ]
+  @EndUserText.label: 'Process Area'
+  ProcessArea;
+}

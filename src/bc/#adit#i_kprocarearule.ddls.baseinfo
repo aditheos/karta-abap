@@ -1,0 +1,10 @@
+{
+  "BASEINFO": {
+    "FROM": [
+      "/ADIT/KPAMAP"
+    ],
+    "ASSOCIATED": [
+      "/ADIT/I_KPROCAREARULE_S"
+    ]
+  }
+}

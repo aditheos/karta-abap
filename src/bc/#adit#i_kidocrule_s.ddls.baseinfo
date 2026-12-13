@@ -1,0 +1,12 @@
+{
+  "BASEINFO": {
+    "FROM": [
+      "I_LANGUAGE",
+      "/ADIT/KIDOCF"
+    ],
+    "ASSOCIATED": [
+      "/ADIT/I_KIDOCRULE",
+      "I_ABAPTRANSPORTREQUESTTEXT"
+    ]
+  }
+}

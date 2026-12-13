@@ -1,0 +1,5 @@
+@MappingRole: true
+define role /ADIT/I_KProcAreaRule {
+  grant select on /ADIT/I_KProcAreaRule
+  where ( ) = ASPECT pfcg_auth ( 'S_TABU_NAM', ACTVT = '03', TABLE = '/ADIT/I_KPROCAREARULE' );
+}

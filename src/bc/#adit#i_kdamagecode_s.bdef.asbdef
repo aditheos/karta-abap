@@ -1,0 +1,100 @@
+managed with additional save implementation in class /ADIT/BP_I_KDAMAGECODE_S unique;
+strict;
+with draft;
+define behavior for /ADIT/I_KDamageCode_S alias DamageCodeAll
+draft table /ADIT/D_KDMG_S
+with unmanaged save
+lock master total etag LastChangedAtMax
+authorization master( global )
+{
+  field ( readonly )
+   SingletonID;
+
+  field ( features : instance )
+   TransportRequestID;
+
+  field ( notrigger )
+   SingletonID,
+   LastChangedAtMax;
+
+
+  update;
+  internal create;
+  internal delete;
+
+  draft action ( features : instance ) Edit with additional implementation;
+  draft action Activate optimized;
+  draft action Discard;
+  draft action Resume;
+  draft determine action Prepare {
+    validation DamageCode ~ ValidateDataConsistency;
+  }
+  action ( features : instance ) SelectCustomizingTransptReq parameter D_SelectCustomizingTransptReqP result [1] $self;
+
+  association _DamageCode { create ( features : instance ); with draft; }
+
+  validation ValidateTransportRequest on save ##NOT_ASSIGNED_TO_DETACT
+  {
+    create;
+    update;
+  }
+
+  side effects
+  {
+    action SelectCustomizingTransptReq affects
+        $self;
+  }
+
+}
+
+define behavior for /ADIT/I_KDamageCode alias DamageCode ##UNMAPPED_FIELD
+persistent table /ADIT/KDMG
+draft table /ADIT/D_KDMG
+etag master LocalLastChangedAt
+lock dependent by _DamageCodeAll
+authorization dependent by _DamageCodeAll
+{
+  field ( mandatory : create )
+   KartaCode;
+
+  field ( readonly )
+   SingletonID,
+   LastChangedAt,
+   LocalLastChangedAt;
+
+  field ( readonly : update )
+   KartaCode;
+
+  field ( notrigger )
+   SingletonID,
+   LastChangedAt,
+   LocalLastChangedAt;
+
+
+  update( features : global );
+  delete( features : global );
+
+  mapping for /ADIT/KDMG
+  {
+    KartaCode = KARTA_CODE;
+    CodeGroup = CODE_GROUP;
+    DamageCode = DAMAGE_CODE;
+    LastChangedAt = LAST_CHANGED_AT;
+    LocalLastChangedAt = LOCAL_LAST_CHANGED_AT;
+  }
+
+  association _DamageCodeAll { with draft; }
+
+  validation ValidateTransportRequest on save ##NOT_ASSIGNED_TO_DETACT
+  {
+    create;
+    update;
+    delete;
+  }
+  validation ValidateDataConsistency on save
+  {
+    create;
+    update;
+  }
+
+}

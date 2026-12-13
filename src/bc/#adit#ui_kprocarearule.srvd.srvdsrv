@@ -1,0 +1,8 @@
+@EndUserText.label: 'Karta: Process Area Rules'
+@ObjectModel.leadingEntity.name: '/ADIT/I_KProcAreaRule_S'
+define service /ADIT/UI_KPROCAREARULE {
+  expose /ADIT/I_KPROCAREARULE_S as ProcessAreaRuleAll;
+  expose /ADIT/I_KPROCAREARULE as ProcessAreaRule;
+  expose /ADIT/I_KSOURCETYPEVH as SourceTypeVH;
+  expose /ADIT/I_KPROCAREAVH as ProcessAreaVH;
+}

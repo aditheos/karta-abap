@@ -1,0 +1,12 @@
+{
+  "BASEINFO": {
+    "FROM": [
+      "I_LANGUAGE",
+      "/ADIT/KPAMAP"
+    ],
+    "ASSOCIATED": [
+      "/ADIT/I_KPROCAREARULE",
+      "I_ABAPTRANSPORTREQUESTTEXT"
+    ]
+  }
+}

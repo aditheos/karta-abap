@@ -1,0 +1,9 @@
+@EndUserText.label: 'Karta: Application Log Selection Rules'
+@ObjectModel.leadingEntity.name: '/ADIT/I_KAppLogRule_S'
+define service /ADIT/UI_KAPPLOGRULE {
+  expose /ADIT/I_KAPPLOGRULE_S as AppLogRuleAll;
+  expose /ADIT/I_KAPPLOGRULE as AppLogRule;
+  expose /ADIT/I_KLOGOBJECTVH as LogObjectVH;
+  expose /ADIT/I_KLOGSUBOBJECTVH as LogSubobjectVH;
+  expose /ADIT/I_KINCLEXCLVH as InclExclVH;
+}

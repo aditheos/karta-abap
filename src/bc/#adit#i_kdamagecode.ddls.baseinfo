@@ -1,0 +1,10 @@
+{
+  "BASEINFO": {
+    "FROM": [
+      "/ADIT/KDMG"
+    ],
+    "ASSOCIATED": [
+      "/ADIT/I_KDAMAGECODE_S"
+    ]
+  }
+}

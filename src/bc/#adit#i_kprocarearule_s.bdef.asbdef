@@ -1,0 +1,102 @@
+managed with additional save implementation in class /ADIT/BP_I_KPROCAREARULE_S unique;
+strict;
+with draft;
+define behavior for /ADIT/I_KProcAreaRule_S alias ProcessAreaRuleAll
+draft table /ADIT/D_KPAMAP_S
+with unmanaged save
+lock master total etag LastChangedAtMax
+authorization master( global )
+{
+  field ( readonly )
+   SingletonID;
+
+  field ( features : instance )
+   TransportRequestID;
+
+  field ( notrigger )
+   SingletonID,
+   LastChangedAtMax;
+
+
+  update;
+  internal create;
+  internal delete;
+
+  draft action ( features : instance ) Edit with additional implementation;
+  draft action Activate optimized;
+  draft action Discard;
+  draft action Resume;
+  draft determine action Prepare {
+    validation ProcessAreaRule ~ ValidateDataConsistency;
+  }
+  action ( features : instance ) SelectCustomizingTransptReq parameter D_SelectCustomizingTransptReqP result [1] $self;
+
+  association _ProcessAreaRule { create ( features : instance ); with draft; }
+
+  validation ValidateTransportRequest on save ##NOT_ASSIGNED_TO_DETACT
+  {
+    create;
+    update;
+  }
+
+  side effects
+  {
+    action SelectCustomizingTransptReq affects
+        $self;
+  }
+
+}
+
+define behavior for /ADIT/I_KProcAreaRule alias ProcessAreaRule ##UNMAPPED_FIELD
+persistent table /ADIT/KPAMAP
+draft table /ADIT/D_KPAMAP
+etag master LocalLastChangedAt
+lock dependent by _ProcessAreaRuleAll
+authorization dependent by _ProcessAreaRuleAll
+{
+  field ( mandatory : create )
+   SourceType,
+   Qualifier;
+
+  field ( readonly )
+   SingletonID,
+   LastChangedAt,
+   LocalLastChangedAt;
+
+  field ( readonly : update )
+   SourceType,
+   Qualifier;
+
+  field ( notrigger )
+   SingletonID,
+   LastChangedAt,
+   LocalLastChangedAt;
+
+
+  update( features : global );
+  delete( features : global );
+
+  mapping for /ADIT/KPAMAP
+  {
+    SourceType = SOURCE_TYPE;
+    Qualifier = QUALIFIER;
+    ProcessArea = PROCESS_AREA;
+    LastChangedAt = LAST_CHANGED_AT;
+    LocalLastChangedAt = LOCAL_LAST_CHANGED_AT;
+  }
+
+  association _ProcessAreaRuleAll { with draft; }
+
+  validation ValidateTransportRequest on save ##NOT_ASSIGNED_TO_DETACT
+  {
+    create;
+    update;
+    delete;
+  }
+  validation ValidateDataConsistency on save
+  {
+    create;
+    update;
+  }
+
+}

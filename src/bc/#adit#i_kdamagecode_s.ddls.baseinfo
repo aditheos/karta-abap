@@ -1,0 +1,12 @@
+{
+  "BASEINFO": {
+    "FROM": [
+      "I_LANGUAGE",
+      "/ADIT/KDMG"
+    ],
+    "ASSOCIATED": [
+      "/ADIT/I_KDAMAGECODE",
+      "I_ABAPTRANSPORTREQUESTTEXT"
+    ]
+  }
+}

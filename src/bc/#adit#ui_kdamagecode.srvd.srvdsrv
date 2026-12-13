@@ -1,0 +1,8 @@
+@EndUserText.label: 'Karta: Damage Code Mapping'
+@ObjectModel.leadingEntity.name: '/ADIT/I_KDamageCode_S'
+define service /ADIT/UI_KDAMAGECODE {
+  expose /ADIT/I_KDAMAGECODE_S as DamageCodeAll;
+  expose /ADIT/I_KDAMAGECODE as DamageCode;
+  expose /ADIT/I_KDMGCODEGROUPVH as DamageCodeGroupVH;
+  expose /ADIT/I_KDMGCODEVH as DamageCodeVH;
+}

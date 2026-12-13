@@ -1,0 +1,10 @@
+{
+  "BASEINFO": {
+    "FROM": [
+      "/ADIT/KIDOCF"
+    ],
+    "ASSOCIATED": [
+      "/ADIT/I_KIDOCRULE_S"
+    ]
+  }
+}

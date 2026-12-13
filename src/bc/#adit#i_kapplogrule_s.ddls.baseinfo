@@ -1,0 +1,12 @@
+{
+  "BASEINFO": {
+    "FROM": [
+      "I_LANGUAGE",
+      "/ADIT/KBALF"
+    ],
+    "ASSOCIATED": [
+      "/ADIT/I_KAPPLOGRULE",
+      "I_ABAPTRANSPORTREQUESTTEXT"
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+@Metadata.layer: #CUSTOMER
+@UI: {
+  headerInfo: {
+    typeName: 'Application Log Selection Rule',
+    typeNamePlural: 'Application Log Selection Rules',
+    title: {
+      type: #STANDARD,
+      label: 'Karta: Application Log Selection Rules',
+      value: 'Object'
+    }
+  }
+}
+annotate view /ADIT/I_KAppLogRule with
+{
+  @UI.identification: [ { position: 1 } ]
+  @UI.lineItem: [ { position: 1 } ]
+  @UI.facet: [ {
+    id: '/ADIT/I_KAppLogRule',
+    purpose: #STANDARD,
+    type: #IDENTIFICATION_REFERENCE,
+    label: 'Karta: Application Log Selection Rules',
+    position: 1
+  } ]
+  @EndUserText.label: 'Log Object'
+  Object;
+
+  @UI.identification: [ { position: 2 } ]
+  @UI.lineItem: [ { position: 2 } ]
+  @EndUserText.label: 'Subobject'
+  Subobject;
+
+  @UI.identification: [ { position: 3 } ]
+  @UI.lineItem: [ { position: 3 } ]
+  @EndUserText.label: 'External ID Pattern'
+  Extnumber;
+
+  @UI.identification: [ { position: 4 } ]
+  @UI.lineItem: [ { position: 4 } ]
+  @EndUserText.label: 'Include/Exclude'
+  InclExcl;
+}

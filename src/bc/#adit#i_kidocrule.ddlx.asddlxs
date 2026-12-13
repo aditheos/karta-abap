@@ -1,0 +1,51 @@
+@Metadata.layer: #CUSTOMER
+@UI: {
+  headerInfo: {
+    typeName: 'IDoc Selection Rule',
+    typeNamePlural: 'IDoc Selection Rules',
+    title: {
+      type: #STANDARD,
+      label: 'Karta: IDoc Selection Rules',
+      value: 'Mestyp'
+    }
+  }
+}
+annotate view /ADIT/I_KIDocRule with
+{
+  @UI.identification: [ { position: 1 } ]
+  @UI.lineItem: [ { position: 1 } ]
+  @UI.facet: [ {
+    id: '/ADIT/I_KIDocRule',
+    purpose: #STANDARD,
+    type: #IDENTIFICATION_REFERENCE,
+    label: 'Karta: IDoc Selection Rules',
+    position: 1
+  } ]
+  @EndUserText.label: 'Direction'
+  Direct;
+
+  @UI.identification: [ { position: 2 } ]
+  @UI.lineItem: [ { position: 2 } ]
+  @EndUserText.label: 'Message Type'
+  Mestyp;
+
+  @UI.identification: [ { position: 3 } ]
+  @UI.lineItem: [ { position: 3 } ]
+  @EndUserText.label: 'Partner Type'
+  PartnerType;
+
+  @UI.identification: [ { position: 4 } ]
+  @UI.lineItem: [ { position: 4 } ]
+  @EndUserText.label: 'Partner'
+  Partner;
+
+  @UI.identification: [ { position: 5 } ]
+  @UI.lineItem: [ { position: 5 } ]
+  @EndUserText.label: 'IDoc Status'
+  Status;
+
+  @UI.identification: [ { position: 6 } ]
+  @UI.lineItem: [ { position: 6 } ]
+  @EndUserText.label: 'Include/Exclude'
+  InclExcl;
+}

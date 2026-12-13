@@ -1,0 +1,10 @@
+{
+  "BASEINFO": {
+    "FROM": [
+      "/ADIT/KBALF"
+    ],
+    "ASSOCIATED": [
+      "/ADIT/I_KAPPLOGRULE_S"
+    ]
+  }
+}

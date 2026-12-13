@@ -1,0 +1,12 @@
+@EndUserText.label: 'Karta: IDoc Selection Rules'
+@ObjectModel.leadingEntity.name: '/ADIT/I_KIDocRule_S'
+define service /ADIT/UI_KIDOCRULE {
+  expose /ADIT/I_KIDOCRULE_S as IDocRuleAll;
+  expose /ADIT/I_KIDOCRULE as IDocRule;
+  expose /ADIT/I_KIDOCDIRECTIONVH as DirectionVH;
+  expose /ADIT/I_KIDOCMSGTYPEVH as MessageTypeVH;
+  expose /ADIT/I_KIDOCPARTNERTYPEVH as PartnerTypeVH;
+  expose /ADIT/I_KIDOCPARTNERVH as PartnerVH;
+  expose /ADIT/I_KIDOCSTATUSVH as StatusVH;
+  expose /ADIT/I_KINCLEXCLVH as InclExclVH;
+}
