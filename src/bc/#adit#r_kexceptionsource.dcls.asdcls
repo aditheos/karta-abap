@@ -1,0 +1,6 @@
+@EndUserText.label: 'Karta: Exception Sources'
+@MappingRole: true
+define role /ADIT/R_KExceptionSource {
+  grant select on /ADIT/R_KExceptionSource
+  where ( ) = aspect pfcg_auth( S_TABU_NAM, ACTVT = '03', TABLE = '/ADIT/KEXTR' );
+}

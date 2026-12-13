@@ -1,0 +1,52 @@
+managed implementation in class /ADIT/BP_R_KEXCSOURCE unique;
+strict ( 2 );
+with draft;
+extensible;
+define behavior for /ADIT/R_KExceptionSource alias ExceptionSource
+persistent table /ADIT/KEXTR
+extensible
+draft table /ADIT/D_KEXTR
+etag master LocalLastChangedAt
+lock master total etag LastChangedAt
+authorization master( global )
+{
+  field ( mandatory : create )
+   SourceType;
+
+  field ( readonly )
+   CreatedBy,
+   CreatedAt,
+   LastChangedBy,
+   LastChangedAt,
+   LocalLastChangedAt;
+
+  field ( readonly : update )
+   SourceType;
+
+
+  create;
+  update;
+  delete;
+
+  draft action Activate optimized;
+  draft action Discard;
+  draft action Edit;
+  draft action Resume;
+  draft determine action Prepare;
+
+  mapping for /ADIT/KEXTR corresponding extensible
+  {
+    SourceType = source_type;
+    ClassName = class_name;
+    IsActive = is_active;
+    LookbackDays = lookback_days;
+    MinAge = min_age;
+    MaxPerRun = max_per_run;
+    CreatedBy = created_by;
+    CreatedAt = created_at;
+    LastChangedBy = last_changed_by;
+    LastChangedAt = last_changed_at;
+    LocalLastChangedAt = local_last_changed_at;
+  }
+
+}

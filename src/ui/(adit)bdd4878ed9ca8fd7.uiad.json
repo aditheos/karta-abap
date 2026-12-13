@@ -1,0 +1,39 @@
+{
+  "formatVersion": "2",
+  "header": {
+    "description": "Karta: Manage Connection Settings",
+    "originalLanguage": "en"
+  },
+  "generalInformation": {
+    "appType": "ui5",
+    "catalogId": "/ADIT/TC_KARTA",
+    "information": "Karta: Manage Connection Settings",
+    "targetMappingTitle": "Karta: Manage Connection Settings"
+  },
+  "ui5AppDetails": {
+    "appId": "aditheos.karta.connection",
+    "icfPath": "/sap/bc/ui5_ui5/adit/kartacfg"
+  },
+  "navigation": {
+    "targetMappingId": "/ADIT/BDD4878ED9CA8FD7_TM",
+    "semanticObject": "AditKartaConnections",
+    "action": "manage",
+    "desktop": true,
+    "tablet": true,
+    "phone": true,
+    "additionalParameterHandling": "notAllowed"
+  },
+  "tiles": [
+    {
+      "id": "02FFC32F85B51FD1BDD486B179C00FD7",
+      "tileType": "static",
+      "isDefault": true,
+      "standard": {
+        "title": "Connection Settings",
+        "subtitle": "Manage",
+        "keywords": "Karta, Manage, Connection, Setting",
+        "icon": "sap-icon://connected"
+      }
+    }
+  ]
+}

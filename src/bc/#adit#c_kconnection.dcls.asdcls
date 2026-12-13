@@ -1,0 +1,6 @@
+@EndUserText.label: '/ADIT/C_KCONNECTION'
+@MappingRole: true
+define role /ADIT/C_KCONNECTION {
+  grant select on /ADIT/C_KCONNECTION
+  where INHERITING CONDITIONS FROM ENTITY /ADIT/R_KConnection DEFAULT TRUE;
+}

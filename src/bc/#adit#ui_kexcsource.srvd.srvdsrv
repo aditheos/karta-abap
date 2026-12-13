@@ -1,0 +1,6 @@
+@EndUserText.label: 'Karta: Exception Sources'
+@ObjectModel.leadingEntity.name: '/ADIT/C_KExceptionSource'
+define service /ADIT/UI_KEXCSOURCE provider contracts odata_v4_ui {
+  expose /ADIT/C_KExceptionSource as ExceptionSource;
+  expose /ADIT/I_KSourceTypeVH    as SourceTypeVH;
+}

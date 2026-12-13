@@ -1,0 +1,9 @@
+{
+  "formatVersion": "1",
+  "header": {
+    "description": "SAP Object Type /ADIT/KEXCSOURCE",
+    "originalLanguage": "en"
+  },
+  "typeCategory": "businessObject",
+  "name": "/ADIT/KEXCSOURCE"
+}

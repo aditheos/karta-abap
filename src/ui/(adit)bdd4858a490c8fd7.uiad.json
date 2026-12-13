@@ -1,0 +1,39 @@
+{
+  "formatVersion": "2",
+  "header": {
+    "description": "Karta: Manage Exception Source",
+    "originalLanguage": "en"
+  },
+  "generalInformation": {
+    "appType": "ui5",
+    "catalogId": "/ADIT/TC_KARTA",
+    "information": "Karta: Manage Exception Source",
+    "targetMappingTitle": "Karta: Manage Exception Source"
+  },
+  "ui5AppDetails": {
+    "appId": "aditheos.karta.exceptionsources",
+    "icfPath": "/sap/bc/ui5_ui5/adit/kartasrc"
+  },
+  "navigation": {
+    "targetMappingId": "/ADIT/BDD4858A490C8FD7_TM",
+    "semanticObject": "AditKartaExceptionSources",
+    "action": "manage",
+    "desktop": true,
+    "tablet": true,
+    "phone": true,
+    "additionalParameterHandling": "notAllowed"
+  },
+  "tiles": [
+    {
+      "id": "02FFC32F85B51FD1BDD483E0B150CFD7",
+      "tileType": "static",
+      "isDefault": true,
+      "standard": {
+        "title": "Exception Sources",
+        "subtitle": "Manage",
+        "keywords": "Manage, Exception, Sources",
+        "icon": "sap-icon://it-system"
+      }
+    }
+  ]
+}

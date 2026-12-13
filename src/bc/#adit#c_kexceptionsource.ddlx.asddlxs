@@ -1,0 +1,50 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: {
+  typeName: 'Exception Source',
+  typeNamePlural: 'Exception Sources',
+  title: { type: #STANDARD, value: 'SourceType' },
+  description: { type: #STANDARD, value: 'ClassName' }
+}
+annotate view /ADIT/C_KExceptionSource with
+{
+  @UI.facet: [ { id: 'General', label: 'Exception Source', purpose: #STANDARD, position: 10, type: #IDENTIFICATION_REFERENCE },
+               { id: 'Admin', label: 'Administrative Data', purpose: #STANDARD, position: 20,
+                 type: #FIELDGROUP_REFERENCE, targetQualifier: 'Admin' } ]
+  @UI.identification: [ { position: 10 } ]
+  @UI.lineItem: [ { position: 10 } ]
+  SourceType;
+
+  @UI.identification: [ { position: 20 } ]
+  @UI.lineItem: [ { position: 20 } ]
+  ClassName;
+
+  @UI.identification: [ { position: 30 } ]
+  @UI.lineItem: [ { position: 30 } ]
+  IsActive;
+
+  @UI.identification: [ { position: 40 } ]
+  @UI.lineItem: [ { position: 40 } ]
+  LookbackDays;
+
+  @UI.identification: [ { position: 50 } ]
+  @UI.lineItem: [ { position: 50 } ]
+  MinAge;
+
+  @UI.identification: [ { position: 60 } ]
+  @UI.lineItem: [ { position: 60 } ]
+  MaxPerRun;
+
+  @UI.fieldGroup: [ { qualifier: 'Admin', position: 10 } ]
+  CreatedBy;
+
+  @UI.fieldGroup: [ { qualifier: 'Admin', position: 20 } ]
+  CreatedAt;
+
+  @UI.fieldGroup: [ { qualifier: 'Admin', position: 30 } ]
+  @UI.lineItem: [ { position: 70 } ]
+  LastChangedBy;
+
+  @UI.fieldGroup: [ { qualifier: 'Admin', position: 40 } ]
+  @UI.lineItem: [ { position: 80 } ]
+  LastChangedAt;
+}

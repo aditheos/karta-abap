@@ -1,0 +1,6 @@
+@EndUserText.label: '/ADIT/C_KExceptionSource'
+@MappingRole: true
+define role /ADIT/C_KExceptionSource {
+  grant select on /ADIT/C_KExceptionSource
+  where INHERITING CONDITIONS FROM ENTITY /ADIT/R_KExceptionSource DEFAULT TRUE;
+}

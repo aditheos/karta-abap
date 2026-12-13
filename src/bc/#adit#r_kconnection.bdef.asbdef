@@ -1,0 +1,52 @@
+managed implementation in class /ADIT/BP_R_KCONNECTION unique;
+strict ( 2 );
+with draft;
+extensible;
+define behavior for /ADIT/R_KConnection alias ConnectionSetting
+persistent table /ADIT/KCFG
+extensible
+draft table /ADIT/D_KCFG
+etag master LocalLastChangedAt
+lock master total etag LastChangedAt
+authorization master( global )
+{
+  field ( mandatory : create )
+   CfgID;
+
+  field ( readonly )
+   CreatedBy,
+   CreatedAt,
+   LastChangedBy,
+   LastChangedAt,
+   LocalLastChangedAt;
+
+  field ( readonly : update )
+   CfgID;
+
+
+  create;
+  update;
+  delete;
+
+  draft action Activate optimized;
+  draft action Discard;
+  draft action Edit;
+  draft action Resume;
+  draft determine action Prepare;
+
+  mapping for /ADIT/KCFG corresponding extensible
+  {
+    CfgID = cfg_id;
+    RfcDest = rfc_dest;
+    SystemID = system_id;
+    PollMinutes = poll_minutes;
+    IsActive = is_active;
+    NotifType = notif_type;
+    CreatedBy = created_by;
+    CreatedAt = created_at;
+    LastChangedBy = last_changed_by;
+    LastChangedAt = last_changed_at;
+    LocalLastChangedAt = local_last_changed_at;
+  }
+
+}

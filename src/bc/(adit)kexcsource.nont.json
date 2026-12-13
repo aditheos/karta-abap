@@ -1,0 +1,10 @@
+{
+  "formatVersion": "1",
+  "header": {
+    "description": "SAP Object Node Type /ADIT/KEXCSOURCE",
+    "originalLanguage": "en"
+  },
+  "name": "/ADIT/KEXCSOURCE",
+  "sapObjectType": "/ADIT/KEXCSOURCE",
+  "rootNode": true
+}

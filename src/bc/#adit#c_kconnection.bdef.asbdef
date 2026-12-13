@@ -1,0 +1,20 @@
+projection implementation in class /ADIT/BP_C_KCONNECTION unique;
+strict ( 2 );
+extensible;
+use draft;
+use side effects;
+define behavior for /ADIT/C_KCONNECTION alias ConnectionSetting
+extensible
+use etag
+{
+  use create;
+  use update;
+  use delete;
+
+  use action Edit;
+  use action Activate;
+  use action Discard;
+  use action Resume;
+  use action Prepare;
+
+}

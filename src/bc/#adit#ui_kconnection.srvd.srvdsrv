@@ -1,0 +1,7 @@
+@EndUserText.label: 'Karta: Connection Settings'
+@ObjectModel.leadingEntity.name: '/ADIT/C_KCONNECTION'
+define service /ADIT/UI_KCONNECTION provider contracts odata_v4_ui {
+  expose /ADIT/C_KCONNECTION as ConnectionSetting;
+  expose /ADIT/I_KRFCDESTVH as RfcDestVH;
+  expose /ADIT/I_KNOTIFTYPEVH as NotifTypeVH;
+}

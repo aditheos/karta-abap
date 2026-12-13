@@ -1,0 +1,6 @@
+@EndUserText.label: 'Karta: Connection Settings access'
+@MappingRole: true
+define role /ADIT/R_KConnection {
+  grant select on /ADIT/R_KConnection
+  where ( ) = aspect pfcg_auth( S_TABU_NAM, ACTVT = '03', TABLE = '/ADIT/KCFG' );
+}
