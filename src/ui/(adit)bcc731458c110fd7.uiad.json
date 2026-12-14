@@ -29,7 +29,6 @@
       "isDefault": true,
       "standard": {
         "title": "Recommendations",
-        "subtitle": "Manage",
         "information": "Open",
         "keywords": "Karta, Recommendation, Processing",
         "icon": "sap-icon://process",

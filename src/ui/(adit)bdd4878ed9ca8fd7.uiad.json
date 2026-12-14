@@ -30,7 +30,6 @@
       "isDefault": true,
       "standard": {
         "title": "Connection Settings",
-        "subtitle": "Manage",
         "keywords": "Karta, Manage, Connection, Setting",
         "icon": "sap-icon://connected"
       }

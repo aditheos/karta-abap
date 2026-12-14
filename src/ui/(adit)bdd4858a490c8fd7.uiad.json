@@ -30,7 +30,6 @@
       "isDefault": true,
       "standard": {
         "title": "Exception Sources",
-        "subtitle": "Manage",
         "keywords": "Manage, Exception, Sources",
         "icon": "sap-icon://it-system"
       }

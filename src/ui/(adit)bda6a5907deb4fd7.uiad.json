@@ -47,7 +47,6 @@
       "tileType": "static",
       "standard": {
         "title": "Process Area Rules",
-        "subtitle": "Manage",
         "keywords": "Configuration,BC,Expert,Manage,Process,Area,Rule",
         "icon": "sap-icon://developer-settings",
         "tileNavigationParameters": [
@@ -63,7 +62,6 @@
       "tileType": "static",
       "standard": {
         "title": "IDoc Selection Rules",
-        "subtitle": "Manage",
         "keywords": "Configuration,BC,Expert,Manage,IDoc,Selection,Rule",
         "icon": "sap-icon://documents",
         "tileNavigationParameters": [
@@ -79,7 +77,6 @@
       "tileType": "static",
       "standard": {
         "title": "Damage Code Mapping",
-        "subtitle": "Manage",
         "keywords": "Configuration,BC,Expert,Damage Code, Map,Manage",
         "icon": "sap-icon://customize",
         "tileNavigationParameters": [
@@ -95,7 +92,6 @@
       "tileType": "static",
       "standard": {
         "title": "Application Log Rules",
-        "subtitle": "Manage",
         "keywords": "Configuration,BC,Expert,Manage,Application,Log,Rule",
         "icon": "sap-icon://course-book",
         "tileNavigationParameters": [
