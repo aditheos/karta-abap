@@ -1,0 +1,35 @@
+{
+  "formatVersion": "2",
+  "header": {
+    "description": "Karta Process Area Update",
+    "originalLanguage": "en"
+  },
+  "generalInformation": {
+    "appType": "transaction",
+    "catalogId": "/ADIT/TC_KARTA",
+    "transaction": "/ADIT/KAREAUPDATE",
+    "information": "Karta Process Area Update",
+    "targetMappingTitle": "Karta Process Area Update"
+  },
+  "navigation": {
+    "targetMappingId": "/ADIT/BE8308C753B38FD7_TM",
+    "semanticObject": "AditKartaProcessArea",
+    "action": "process",
+    "desktop": true,
+    "tablet": true,
+    "additionalParameterHandling": "notAllowed"
+  },
+  "tiles": [
+    {
+      "id": "02FFC32F85B51FD1BE8302990B420FD7",
+      "tileType": "static",
+      "isDefault": true,
+      "standard": {
+        "title": "Process Area",
+        "subtitle": "Update",
+        "keywords": "/ADIT/KAREAUPDATE, Update, Process, Area",
+        "icon": "sap-icon://add-process"
+      }
+    }
+  ]
+}

@@ -6,6 +6,7 @@
     <NAME>/ADIT/KARTA_AREA</NAME>
     <DBAPL>S</DBAPL>
     <SUBC>1</SUBC>
+    <RLOAD>E</RLOAD>
     <FIXPT>X</FIXPT>
     <LDBNAME>D$S</LDBNAME>
     <UCCHECK>X</UCCHECK>
@@ -13,7 +14,7 @@
    <TPOOL>
     <item>
      <ID>R</ID>
-     <ENTRY>Karta: derive business process area again</ENTRY>
+     <ENTRY>Karta: Derive business process area again</ENTRY>
      <LENGTH>41</LENGTH>
     </item>
     <item>
