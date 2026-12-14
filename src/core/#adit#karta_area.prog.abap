@@ -11,6 +11,16 @@ PARAMETERS: p_open AS CHECKBOX DEFAULT space,
             p_test AS CHECKBOX DEFAULT 'X'.
 
 START-OF-SELECTION.
+  " Moves recommendations between teams: display for a test run, change for the real one
+  DATA(lv_actvt) = COND activ_auth( WHEN p_test = abap_true THEN '03' ELSE '02' ).
+  AUTHORITY-CHECK OBJECT 'S_TABU_NAM'
+    ID 'ACTVT' FIELD lv_actvt
+    ID 'TABLE' FIELD '/ADIT/KREC'.
+  IF sy-subrc <> 0.
+    MESSAGE s013(/adit/karta) WITH '/ADIT/KREC' lv_actvt DISPLAY LIKE 'E'.
+    RETURN.
+  ENDIF.
+
   IF p_open = abap_true.
     SELECT rec_id, source_type, object_type, object_key, process_area, status
       FROM /adit/krec

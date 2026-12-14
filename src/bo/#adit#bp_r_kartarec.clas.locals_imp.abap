@@ -109,23 +109,27 @@ CLASS lhc_recommendation IMPLEMENTATION.
         FIELDS ( Status FixId Destination ) WITH CORRESPONDING #( keys )
       RESULT DATA(lt_recs).
 
-    " Hand off stays available on every fix SAP can't run: the ticket is the fallback (ADR-010)
+    " Hand off stays available on every fix SAP can't run: the ticket is the fallback (ADR-010).
+    " A failed fix stays open: run it again (e.g. once the authorisation is there), hand it off
+    " even though SAP could run it, or reject it.
     result = VALUE #( FOR ls_rec IN lt_recs
-                      LET is_new      = xsdbool( ls_rec-Status = /adit/cl_karta_sync=>status-new )
+                      LET is_open     = /adit/cl_karta_sync=>is_open( ls_rec-Status )
+                          has_failed  = xsdbool( ls_rec-Status = /adit/cl_karta_sync=>status-failed )
                           is_runnable = /adit/cl_karta_fix_run=>is_runnable( ls_rec-FixId )
                           can_confirm = is_confirmable( iv_destination = ls_rec-Destination
                                                         iv_fix_id      = ls_rec-FixId ) IN
                       ( %tky            = ls_rec-%tky
-                        %action-run     = COND #( WHEN is_new = abap_true AND is_runnable = abap_true
+                        %action-run     = COND #( WHEN is_open = abap_true AND is_runnable = abap_true
                                                   THEN if_abap_behv=>fc-o-enabled
                                                   ELSE if_abap_behv=>fc-o-disabled )
-                        %action-confirm = COND #( WHEN is_new = abap_true AND can_confirm = abap_true
+                        %action-confirm = COND #( WHEN is_open = abap_true AND can_confirm = abap_true
                                                   THEN if_abap_behv=>fc-o-enabled
                                                   ELSE if_abap_behv=>fc-o-disabled )
-                        %action-handOff = COND #( WHEN is_new = abap_true AND is_runnable = abap_false
+                        %action-handOff = COND #( WHEN has_failed = abap_true
+                                                    OR ( is_open = abap_true AND is_runnable = abap_false )
                                                   THEN if_abap_behv=>fc-o-enabled
                                                   ELSE if_abap_behv=>fc-o-disabled )
-                        %action-reject  = COND #( WHEN is_new = abap_true
+                        %action-reject  = COND #( WHEN is_open = abap_true
                                                   THEN if_abap_behv=>fc-o-enabled
                                                   ELSE if_abap_behv=>fc-o-disabled ) ) ).
   ENDMETHOD.
@@ -142,7 +146,7 @@ CLASS lhc_recommendation IMPLEMENTATION.
       RESULT DATA(lt_recs).
 
     LOOP AT lt_recs INTO DATA(ls_rec).
-      IF ls_rec-Status <> /adit/cl_karta_sync=>status-new.
+      IF /adit/cl_karta_sync=>is_open( ls_rec-Status ) = abap_false.
         APPEND VALUE #( %tky = ls_rec-%tky ) TO failed-recommendation.
         APPEND VALUE #( %tky = ls_rec-%tky
                         %msg = new_message( id       = '/ADIT/KARTA'
@@ -160,8 +164,10 @@ CLASS lhc_recommendation IMPLEMENTATION.
           TO reported-recommendation.
         CONTINUE.
       ENDIF.
+      " OutcomeSent back to false: after a failed attempt, Karta must get the new outcome too
       APPEND VALUE #( %tky          = ls_rec-%tky
                       Status        = /adit/cl_karta_sync=>status-running
+                      OutcomeSent   = abap_false
                       ProcessedBy   = sy-uname
                       ProcessedAt   = lv_now
                       ResultMessage = |Started by { sy-uname }| ) TO lt_update.
@@ -170,7 +176,7 @@ CLASS lhc_recommendation IMPLEMENTATION.
     IF lt_update IS NOT INITIAL.
       MODIFY ENTITIES OF /adit/r_kartarec IN LOCAL MODE
         ENTITY Recommendation
-          UPDATE FIELDS ( Status ProcessedBy ProcessedAt ResultMessage ) WITH lt_update.
+          UPDATE FIELDS ( Status OutcomeSent ProcessedBy ProcessedAt ResultMessage ) WITH lt_update.
     ENDIF.
 
     READ ENTITIES OF /adit/r_kartarec IN LOCAL MODE
@@ -193,7 +199,7 @@ CLASS lhc_recommendation IMPLEMENTATION.
     LOOP AT lt_recs INTO DATA(ls_rec).
       DATA(lv_note) = condense( keys[ KEY id %tky = ls_rec-%tky ]-%param-Note ).
       DATA(lv_msgno) = COND symsgno(
-        WHEN ls_rec-Status <> /adit/cl_karta_sync=>status-new THEN '006'
+        WHEN /adit/cl_karta_sync=>is_open( ls_rec-Status ) = abap_false THEN '006'
         WHEN is_confirmable( iv_destination = ls_rec-Destination
                              iv_fix_id      = ls_rec-FixId ) = abap_false THEN '012' ).
       IF lv_msgno IS NOT INITIAL.
@@ -207,6 +213,7 @@ CLASS lhc_recommendation IMPLEMENTATION.
       ENDIF.
       APPEND VALUE #( %tky          = ls_rec-%tky
                       Status        = /adit/cl_karta_sync=>status-confirmed
+                      OutcomeSent   = abap_false
                       ProcessedBy   = sy-uname
                       ProcessedAt   = lv_now
                       ResultMessage = COND #( WHEN lv_note IS NOT INITIAL THEN lv_note
@@ -216,7 +223,7 @@ CLASS lhc_recommendation IMPLEMENTATION.
     IF lt_update IS NOT INITIAL.
       MODIFY ENTITIES OF /adit/r_kartarec IN LOCAL MODE
         ENTITY Recommendation
-          UPDATE FIELDS ( Status ProcessedBy ProcessedAt ResultMessage ) WITH lt_update.
+          UPDATE FIELDS ( Status OutcomeSent ProcessedBy ProcessedAt ResultMessage ) WITH lt_update.
     ENDIF.
 
     READ ENTITIES OF /adit/r_kartarec IN LOCAL MODE
@@ -239,9 +246,11 @@ CLASS lhc_recommendation IMPLEMENTATION.
     LOOP AT lt_recs INTO DATA(ls_rec).
       DATA(ls_param) = keys[ KEY id %tky = ls_rec-%tky ]-%param.
       DATA(lv_ticket_ref) = condense( ls_param-TicketRef ).
+      " A fix SAP can run is handed off only after it failed there
       DATA(lv_msgno) = COND symsgno(
-        WHEN ls_rec-Status <> /adit/cl_karta_sync=>status-new                 THEN '006'
-        WHEN /adit/cl_karta_fix_run=>is_runnable( ls_rec-FixId ) = abap_true THEN '009'
+        WHEN /adit/cl_karta_sync=>is_open( ls_rec-Status ) = abap_false       THEN '006'
+        WHEN /adit/cl_karta_fix_run=>is_runnable( ls_rec-FixId ) = abap_true
+         AND ls_rec-Status <> /adit/cl_karta_sync=>status-failed              THEN '009'
         WHEN ls_param-TicketType IS INITIAL                                   THEN '010'
         WHEN ls_rec-FixId = 'ESCALATE' AND lv_ticket_ref IS INITIAL           THEN '011' ).
       IF lv_msgno IS NOT INITIAL.
@@ -255,6 +264,7 @@ CLASS lhc_recommendation IMPLEMENTATION.
       ENDIF.
       APPEND VALUE #( %tky          = ls_rec-%tky
                       Status        = /adit/cl_karta_sync=>status-handed_off
+                      OutcomeSent   = abap_false
                       TicketType    = ls_param-TicketType
                       TicketRef     = lv_ticket_ref
                       ProcessedBy   = sy-uname
@@ -265,7 +275,7 @@ CLASS lhc_recommendation IMPLEMENTATION.
     IF lt_update IS NOT INITIAL.
       MODIFY ENTITIES OF /adit/r_kartarec IN LOCAL MODE
         ENTITY Recommendation
-          UPDATE FIELDS ( Status TicketType TicketRef ProcessedBy ProcessedAt ResultMessage )
+          UPDATE FIELDS ( Status OutcomeSent TicketType TicketRef ProcessedBy ProcessedAt ResultMessage )
           WITH lt_update.
     ENDIF.
 
@@ -288,7 +298,7 @@ CLASS lhc_recommendation IMPLEMENTATION.
 
     LOOP AT lt_recs INTO DATA(ls_rec).
       DATA(lv_reason) = condense( keys[ KEY id %tky = ls_rec-%tky ]-%param-Reason ).
-      IF ls_rec-Status <> /adit/cl_karta_sync=>status-new.
+      IF /adit/cl_karta_sync=>is_open( ls_rec-Status ) = abap_false.
         APPEND VALUE #( %tky = ls_rec-%tky ) TO failed-recommendation.
         APPEND VALUE #( %tky = ls_rec-%tky
                         %msg = new_message( id       = '/ADIT/KARTA'
@@ -307,6 +317,7 @@ CLASS lhc_recommendation IMPLEMENTATION.
       ENDIF.
       APPEND VALUE #( %tky          = ls_rec-%tky
                       Status        = /adit/cl_karta_sync=>status-rejected
+                      OutcomeSent   = abap_false
                       ProcessedBy   = sy-uname
                       ProcessedAt   = lv_now
                       ResultMessage = lv_reason ) TO lt_update.
@@ -315,7 +326,7 @@ CLASS lhc_recommendation IMPLEMENTATION.
     IF lt_update IS NOT INITIAL.
       MODIFY ENTITIES OF /adit/r_kartarec IN LOCAL MODE
         ENTITY Recommendation
-          UPDATE FIELDS ( Status ProcessedBy ProcessedAt ResultMessage ) WITH lt_update.
+          UPDATE FIELDS ( Status OutcomeSent ProcessedBy ProcessedAt ResultMessage ) WITH lt_update.
     ENDIF.
 
     READ ENTITIES OF /adit/r_kartarec IN LOCAL MODE

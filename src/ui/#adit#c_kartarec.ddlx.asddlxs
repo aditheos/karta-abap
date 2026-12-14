@@ -3,7 +3,9 @@
                   typeNamePlural: 'Recommendations',
                   title: { value: 'FixDescription' },
                   description: { value: 'ObjectKey' } }
-@UI.presentationVariant: [{ sortOrder: [{ by: 'CreatedAt', direction: #DESC }] }]
+// Newest first. The app ignores the sort order unless the variant names the table (visualizations)
+@UI.presentationVariant: [{ sortOrder: [{ by: 'CreatedAt', direction: #DESC }],
+                            visualizations: [{ type: #AS_LINEITEM }] }]
 annotate entity /ADIT/C_KARTAREC with
 {
   @UI.facet: [ { id: 'Recommendation', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE,

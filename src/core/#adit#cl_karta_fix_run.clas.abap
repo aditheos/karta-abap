@@ -105,9 +105,11 @@ CLASS /adit/cl_karta_fix_run IMPLEMENTATION.
     DATA ls_params    TYPE ty_notif_params.
     DATA lv_equnr     TYPE equnr.
     DATA lv_techobj   TYPE string.
+    DATA lv_techobj_int TYPE string.
     DATA lv_objtype   TYPE c LENGTH 10.
     DATA lv_text      TYPE c LENGTH 40.
     DATA lv_long      TYPE string.
+    DATA lv_also_open TYPE string.
     DATA lt_notif     TYPE TABLE FOR CREATE i_maintenancenotificationtp_3\\maintenancenotification.
     DATA lt_item      TYPE TABLE FOR CREATE i_maintenancenotificationtp_3\\maintenancenotification\_item.
 
@@ -125,8 +127,11 @@ CLASS /adit/cl_karta_fix_run IMPLEMENTATION.
       lv_equnr = |{ condense( ls_params-asset ) ALPHA = IN }|.
       lv_techobj = lv_equnr.
       lv_objtype = 'EAMS_EQUI'.
+      " ALPHA = IN pads a string only when the width is given
+      lv_techobj_int = |{ condense( ls_params-asset ) ALPHA = IN WIDTH = 18 }|.
     ELSE.
       lv_techobj = to_upper( condense( ls_params-asset ) ).
+      lv_techobj_int = lv_techobj.
       lv_objtype = 'EAMS_FL'.
     ENDIF.
 
@@ -135,19 +140,27 @@ CLASS /adit/cl_karta_fix_run IMPLEMENTATION.
       lv_type = 'M1'.
     ENDIF.
 
-    " Don't raise a second notification while one is still open on the same object
-    SELECT SINGLE MaintenanceNotification FROM i_maintenancenotificationtp_3
-      WHERE TechnicalObject  = @lv_techobj
+    " SAP allows several open notifications on one object, and the open one may be about
+    " something else: always create, and name the open ones so the planner can compare.
+    " Privileged: the view silently drops notifications the user isn't fully authorised for.
+    " Only the numbers are shown; opening one still needs the user's own authorisation.
+    SELECT MaintenanceNotification FROM i_maintenancenotificationtp_3
+      WITH PRIVILEGED ACCESS
+      WHERE TechnicalObject IN ( @lv_techobj, @lv_techobj_int )
         AND NotificationType = @lv_type
         AND NotifProcessingPhase < '4'
-      INTO @DATA(lv_open).
-    IF sy-subrc = 0.
-      DATA(lv_open_no) = condense( |{ lv_open ALPHA = OUT }| ).
-      rs_result = VALUE #( ok       = abap_true
-                           document = lv_open_no
-                           message  = |Notification { lv_open_no } is already open on { ls_params-asset }| ).
-      RETURN.
-    ENDIF.
+      ORDER BY MaintenanceNotification DESCENDING
+      INTO TABLE @DATA(lt_open)
+      UP TO 6 ROWS.
+    LOOP AT lt_open INTO DATA(ls_open).
+      IF sy-tabix > 5.
+        lv_also_open = |{ lv_also_open } and more|.
+        EXIT.
+      ENDIF.
+      DATA(lv_open_no) = condense( |{ ls_open-MaintenanceNotification ALPHA = OUT }| ).
+      lv_also_open = COND #( WHEN lv_also_open IS INITIAL THEN lv_open_no
+                             ELSE |{ lv_also_open }, { lv_open_no }| ).
+    ENDLOOP.
 
     " Short text holds 40 characters; the full description goes to the long text,
     " with the diagnosis so the planner sees why the notification exists
@@ -248,6 +261,9 @@ CLASS /adit/cl_karta_fix_run IMPLEMENTATION.
     rs_result = VALUE #( ok       = abap_true
                          document = lv_number
                          message  = |Notification { lv_number } created on { ls_params-asset }| ).
+    IF lv_also_open IS NOT INITIAL.
+      rs_result-message = |{ rs_result-message }. Also open: { lv_also_open }|.
+    ENDIF.
   ENDMETHOD.
 
 

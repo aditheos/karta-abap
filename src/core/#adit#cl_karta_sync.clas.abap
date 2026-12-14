@@ -54,6 +54,10 @@ CLASS /adit/cl_karta_sync DEFINITION
 
     METHODS run
       RETURNING VALUE(rs_result) TYPE ty_result.
+    "! May a person still act on it? A failed fix stays open: run again, hand off or reject.
+    CLASS-METHODS is_open
+      IMPORTING iv_status      TYPE /adit/krec-status
+      RETURNING VALUE(rv_open) TYPE abap_bool.
 
   PRIVATE SECTION.
     DATA mo_client TYPE REF TO /adit/cl_karta_client.
@@ -147,17 +151,25 @@ CLASS /adit/cl_karta_sync IMPLEMENTATION.
       IF ls_done-processed_at IS NOT INITIAL.
         ls_outcome-executed_at = /adit/cl_karta_client=>to_iso_timestamp( ls_done-processed_at ).
       ENDIF.
+      " Mark as sent only the attempt that was reported: while this runs, a person may act
+      " again on a failed fix, and that new outcome must still go out with the next run.
       TRY.
           mo_client->report_outcome( iv_recommendation_id = ls_done-rec_id
                                      is_outcome           = ls_outcome ).
-          UPDATE /adit/krec SET outcome_sent = @abap_true WHERE rec_id = @ls_done-rec_id.
+          UPDATE /adit/krec SET outcome_sent = @abap_true
+            WHERE rec_id       = @ls_done-rec_id
+              AND status       = @ls_done-status
+              AND processed_at = @ls_done-processed_at.
           COMMIT WORK.
           cs_result-outcomes_sent += 1.
         CATCH /adit/cx_karta INTO DATA(lx_out).
           IF lx_out->http_status = 404 AND lx_out->response CS 'Recommendation not found'.
             " Karta no longer has this recommendation (e.g. removed in Karta): retrying
             " cannot succeed, so stop sending it. Other errors are retried next run.
-            UPDATE /adit/krec SET outcome_sent = @abap_true WHERE rec_id = @ls_done-rec_id.
+            UPDATE /adit/krec SET outcome_sent = @abap_true
+              WHERE rec_id       = @ls_done-rec_id
+                AND status       = @ls_done-status
+                AND processed_at = @ls_done-processed_at.
             COMMIT WORK.
             APPEND |{ ls_done-rec_id }: not in Karta any more, outcome not sent| TO cs_result-errors.
           ELSE.
@@ -199,4 +211,7 @@ CLASS /adit/cl_karta_sync IMPLEMENTATION.
     ENDIF.
   ENDMETHOD.
 
+  METHOD is_open.
+    rv_open = xsdbool( iv_status = status-new OR iv_status = status-failed ).
+  ENDMETHOD.
 ENDCLASS.

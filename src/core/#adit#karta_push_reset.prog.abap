@@ -46,6 +46,16 @@ START-OF-SELECTION.
   DATA gt_log  TYPE STANDARD TABLE OF /adit/kpush WITH EMPTY KEY.
   DATA lv_from TYPE timestampl.
 
+  " Display for a test run, change for the real one: the transaction start alone isn't enough
+  DATA(lv_actvt) = COND activ_auth( WHEN p_test = abap_true THEN '03' ELSE '02' ).
+  AUTHORITY-CHECK OBJECT 'S_TABU_NAM'
+    ID 'ACTVT' FIELD lv_actvt
+    ID 'TABLE' FIELD '/ADIT/KPUSH'.
+  IF sy-subrc <> 0.
+    MESSAGE s013(/adit/karta) WITH '/ADIT/KPUSH' lv_actvt DISPLAY LIKE 'E'.
+    RETURN.
+  ENDIF.
+
   " Entries sent on or after the given date (pushed_at is UTC)
   CONVERT DATE p_date TIME '000000' INTO TIME STAMP lv_from TIME ZONE 'UTC'.
 
@@ -56,7 +66,10 @@ START-OF-SELECTION.
     ORDER BY external_ref
     INTO TABLE @gt_log.
 
-  WRITE: / |Entries found: { lines( gt_log ) }|.
+  WRITE: / |{ lines( gt_log ) } entries sent since { p_date DATE = USER }.|.
+  IF gt_log IS INITIAL.
+    WRITE: / 'Choose an earlier date to see older entries.'.
+  ENDIF.
   IF p_test = abap_true.
     WRITE: / 'Test run: nothing deleted.'.
   ELSEIF gt_log IS NOT INITIAL.
