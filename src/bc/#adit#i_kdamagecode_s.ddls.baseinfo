@@ -5,8 +5,7 @@
       "/ADIT/KDMG"
     ],
     "ASSOCIATED": [
-      "/ADIT/I_KDAMAGECODE",
-      "I_ABAPTRANSPORTREQUESTTEXT"
+      "/ADIT/I_KDAMAGECODE"
     ]
   }
 }

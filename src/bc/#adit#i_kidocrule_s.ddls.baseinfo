@@ -5,8 +5,7 @@
       "/ADIT/KIDOCF"
     ],
     "ASSOCIATED": [
-      "/ADIT/I_KIDOCRULE",
-      "I_ABAPTRANSPORTREQUESTTEXT"
+      "/ADIT/I_KIDOCRULE"
     ]
   }
 }

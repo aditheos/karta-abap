@@ -5,8 +5,7 @@
       "/ADIT/KPAMAP"
     ],
     "ASSOCIATED": [
-      "/ADIT/I_KPROCAREARULE",
-      "I_ABAPTRANSPORTREQUESTTEXT"
+      "/ADIT/I_KPROCAREARULE"
     ]
   }
 }

@@ -5,8 +5,7 @@
       "/ADIT/KBALF"
     ],
     "ASSOCIATED": [
-      "/ADIT/I_KAPPLOGRULE",
-      "I_ABAPTRANSPORTREQUESTTEXT"
+      "/ADIT/I_KAPPLOGRULE"
     ]
   }
 }
