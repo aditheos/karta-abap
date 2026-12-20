@@ -17,14 +17,15 @@
    <TSTCT>
     <SPRSL>E</SPRSL>
     <TCODE>/ADIT/KARTA_SYNC</TCODE>
-    <TTEXT>Karta: Collect Recommendations / Send Outcomes</TTEXT>
+    <TTEXT>Karta: Collect Recommendations / Sen</TTEXT>
    </TSTCT>
    <HEAD>
     <NAME>/ADIT/KARTA_SYNC</NAME>
     <TYPE>TR</TYPE>
     <DISPLAY_NAME>/ADIT/KARTA_SYNC</DISPLAY_NAME>
-    <STEXT>Report Transaction</STEXT>
+    <STEXT>Karta: Collect Recommendations / Sen</STEXT>
     <CTYPE>R</CTYPE>
+    <CINFO>gA==</CINFO>
    </HEAD>
   </asx:values>
  </asx:abap>

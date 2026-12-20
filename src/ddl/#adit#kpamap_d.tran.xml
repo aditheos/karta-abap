@@ -25,8 +25,10 @@
     <NAME>/ADIT/KPAMAP_D</NAME>
     <TYPE>TR</TYPE>
     <DISPLAY_NAME>/ADIT/KPAMAP_D</DISPLAY_NAME>
-    <STEXT>Parameter Transaction</STEXT>
+    <STEXT>Karta: Display Process Area Rules</STEXT>
     <CTYPE>P</CTYPE>
+    <ORGTCODE>SM30</ORGTCODE>
+    <CINFO>Ag==</CINFO>
    </HEAD>
   </asx:values>
  </asx:abap>

@@ -18,20 +18,15 @@
     "objectPages": [
       {
         "entitySet": "DamageCodeAll",
-        "variantManagement": "control",
-        "showTransportSelectionStrip": true
+        "variantManagement": "control"
       }
     ],
     "tableSettings": [
       {
         "entitySet": "DamageCode",
         "tableType": "gridTable",
-        "selectAll": true,
-        "rowCountMode": "auto",
-        "frozenColumnCount": 1,
-        "creationModeName": "inlineCreationRows",
         "createAtEnd": true,
-        "widthIncludingColumnHeader": true
+        "rowCountMode": "auto"
       }
     ]
   }

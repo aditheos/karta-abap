@@ -23,8 +23,9 @@
     <NAME>/ADIT/KAREAUPDATE</NAME>
     <TYPE>TR</TYPE>
     <DISPLAY_NAME>/ADIT/KAREAUPDATE</DISPLAY_NAME>
-    <STEXT>Report Transaction</STEXT>
+    <STEXT>Karta: Process Area Update</STEXT>
     <CTYPE>R</CTYPE>
+    <CINFO>gA==</CINFO>
    </HEAD>
   </asx:values>
  </asx:abap>
