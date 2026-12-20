@@ -153,27 +153,44 @@ CLASS /adit/cl_karta_fix_notif IMPLEMENTATION.
       ENDIF.
     ENDIF.
 
-    CALL FUNCTION 'BAPI_ALM_NOTIF_CREATE'
-      EXPORTING
-        notif_type         = lv_type
-        notifheader        = ls_header
-      IMPORTING
-        notifheader_export = ls_created
-      TABLES
-        notitem            = lt_item
-        longtexts          = lt_longtext
-        return             = lt_return.
+    " A wrong parameter type (CX_SY_DYN_CALL_*) arrives wrapped in CX_SY_NO_HANDLER, whose
+    " text doesn't say where. Report the function, the original error and its position.
+    DATA lv_call TYPE string.
+    TRY.
+        lv_call = 'BAPI_ALM_NOTIF_CREATE'.
+        CALL FUNCTION 'BAPI_ALM_NOTIF_CREATE'
+          EXPORTING
+            notif_type         = lv_type
+            notifheader        = ls_header
+          IMPORTING
+            notifheader_export = ls_created
+          TABLES
+            notitem            = lt_item
+            longtexts          = lt_longtext
+            return             = lt_return.
 
-    IF NOT line_exists( lt_return[ type = 'E' ] ) AND NOT line_exists( lt_return[ type = 'A' ] ).
-      CLEAR lt_return.
-      CALL FUNCTION 'BAPI_ALM_NOTIF_SAVE'
-        EXPORTING
-          number      = ls_created-notif_no
-        IMPORTING
-          notifheader = ls_saved
-        TABLES
-          return      = lt_return.
-    ENDIF.
+        IF NOT line_exists( lt_return[ type = 'E' ] ) AND NOT line_exists( lt_return[ type = 'A' ] ).
+          CLEAR lt_return.
+          lv_call = 'BAPI_ALM_NOTIF_SAVE'.
+          CALL FUNCTION 'BAPI_ALM_NOTIF_SAVE'
+            EXPORTING
+              number      = ls_created-notif_no
+            IMPORTING
+              notifheader = ls_saved
+            TABLES
+              return      = lt_return.
+        ENDIF.
+      CATCH cx_root INTO DATA(lx_call).
+        DATA(lx_inner) = lx_call.
+        WHILE lx_inner->previous IS BOUND.
+          lx_inner = lx_inner->previous.
+        ENDWHILE.
+        lx_inner->get_source_position( IMPORTING include_name = DATA(lv_include)
+                                                 source_line  = DATA(lv_line_no) ).
+        CALL FUNCTION 'BAPI_TRANSACTION_ROLLBACK'.
+        rs_result-message = |{ lv_call }: { lx_inner->get_text( ) } ({ lv_include } line { lv_line_no })|.
+        RETURN.
+    ENDTRY.
 
     LOOP AT lt_return INTO DATA(ls_return) WHERE type = 'E' OR type = 'A'.
       rs_result-message = ls_return-message.
