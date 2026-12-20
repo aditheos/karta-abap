@@ -18,20 +18,15 @@
     "objectPages": [
       {
         "entitySet": "ProcessAreaRuleAll",
-        "variantManagement": "control",
-        "showTransportSelectionStrip": true
+        "variantManagement": "control"
       }
     ],
     "tableSettings": [
       {
         "entitySet": "ProcessAreaRule",
         "tableType": "gridTable",
-        "selectAll": true,
-        "rowCountMode": "auto",
-        "frozenColumnCount": 2,
-        "creationModeName": "inlineCreationRows",
         "createAtEnd": true,
-        "widthIncludingColumnHeader": true
+        "rowCountMode": "auto"
       }
     ]
   }

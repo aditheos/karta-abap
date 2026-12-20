@@ -18,20 +18,15 @@
     "objectPages": [
       {
         "entitySet": "IDocRuleAll",
-        "variantManagement": "control",
-        "showTransportSelectionStrip": true
+        "variantManagement": "control"
       }
     ],
     "tableSettings": [
       {
         "entitySet": "IDocRule",
         "tableType": "gridTable",
-        "selectAll": true,
-        "rowCountMode": "auto",
-        "frozenColumnCount": 5,
-        "creationModeName": "inlineCreationRows",
         "createAtEnd": true,
-        "widthIncludingColumnHeader": true
+        "rowCountMode": "auto"
       }
     ]
   }

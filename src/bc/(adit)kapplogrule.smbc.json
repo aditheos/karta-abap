@@ -18,20 +18,15 @@
     "objectPages": [
       {
         "entitySet": "AppLogRuleAll",
-        "variantManagement": "control",
-        "showTransportSelectionStrip": true
+        "variantManagement": "control"
       }
     ],
     "tableSettings": [
       {
         "entitySet": "AppLogRule",
         "tableType": "gridTable",
-        "selectAll": true,
-        "rowCountMode": "auto",
-        "frozenColumnCount": 3,
-        "creationModeName": "inlineCreationRows",
         "createAtEnd": true,
-        "widthIncludingColumnHeader": true
+        "rowCountMode": "auto"
       }
     ]
   }

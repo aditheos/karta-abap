@@ -25,8 +25,10 @@
     <NAME>/ADIT/KDMG_U</NAME>
     <TYPE>TR</TYPE>
     <DISPLAY_NAME>/ADIT/KDMG_U</DISPLAY_NAME>
-    <STEXT>Parameter Transaction</STEXT>
+    <STEXT>Karta: Manage Damage Code Mapping</STEXT>
     <CTYPE>P</CTYPE>
+    <ORGTCODE>SM30</ORGTCODE>
+    <CINFO>Ag==</CINFO>
    </HEAD>
   </asx:values>
  </asx:abap>

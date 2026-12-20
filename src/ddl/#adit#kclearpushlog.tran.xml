@@ -23,8 +23,9 @@
     <NAME>/ADIT/KCLEARPUSHLOG</NAME>
     <TYPE>TR</TYPE>
     <DISPLAY_NAME>/ADIT/KCLEARPUSHLOG</DISPLAY_NAME>
-    <STEXT>Report Transaction</STEXT>
+    <STEXT>Karta: Clear Push Log</STEXT>
     <CTYPE>R</CTYPE>
+    <CINFO>gA==</CINFO>
    </HEAD>
   </asx:values>
  </asx:abap>
