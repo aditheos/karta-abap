@@ -12,11 +12,17 @@ define root view entity /ADIT/I_KProcAreaRule_S
   composition [0..*] of /ADIT/I_KProcAreaRule as _ProcessAreaRule
 {
   @UI.facet: [ {
+    id: 'Transport',
+    purpose: #STANDARD,
+    type: #IDENTIFICATION_REFERENCE,
+    label: 'Transport',
+    position: 1
+  }, {
     id: '/ADIT/I_KProcAreaRule', 
     purpose: #STANDARD, 
     type: #LINEITEM_REFERENCE, 
     label: 'Karta: Process Area Rules', 
-    position: 1 , 
+    position: 2 , 
     targetElement: '_ProcessAreaRule'
   } ]
   @UI.lineItem: [ {
@@ -26,6 +32,11 @@ define root view entity /ADIT/I_KProcAreaRule_S
   _ProcessAreaRule,
   @UI.hidden: true
   max( /ADIT/KPAMAP.LAST_CHANGED_AT ) as LastChangedAtMax,
+  @EndUserText.label: 'Transport Request'
+  @UI.identification: [
+    { position: 1 },
+    { type: #FOR_ACTION, dataAction: 'SelectCustomizingTransptReq', label: 'Select Transport' }
+  ]
   cast( '' as SXCO_TRANSPORT) as TransportRequestID
 }
 where I_Language.Language = $session.system_language

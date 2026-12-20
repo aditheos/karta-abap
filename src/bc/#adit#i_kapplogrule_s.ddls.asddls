@@ -12,11 +12,17 @@ define root view entity /ADIT/I_KAppLogRule_S
   composition [0..*] of /ADIT/I_KAppLogRule as _AppLogRule
 {
   @UI.facet: [ {
+    id: 'Transport',
+    purpose: #STANDARD,
+    type: #IDENTIFICATION_REFERENCE,
+    label: 'Transport',
+    position: 1
+  }, {
     id: '/ADIT/I_KAppLogRule', 
     purpose: #STANDARD, 
     type: #LINEITEM_REFERENCE, 
     label: 'Karta: Application Log Selection Rules', 
-    position: 1 , 
+    position: 2 , 
     targetElement: '_AppLogRule'
   } ]
   @UI.lineItem: [ {
@@ -26,6 +32,11 @@ define root view entity /ADIT/I_KAppLogRule_S
   _AppLogRule,
   @UI.hidden: true
   max( /ADIT/KBALF.LAST_CHANGED_AT ) as LastChangedAtMax,
+  @EndUserText.label: 'Transport Request'
+  @UI.identification: [
+    { position: 1 },
+    { type: #FOR_ACTION, dataAction: 'SelectCustomizingTransptReq', label: 'Select Transport' }
+  ]
   cast( '' as SXCO_TRANSPORT) as TransportRequestID
 }
 where I_Language.Language = $session.system_language

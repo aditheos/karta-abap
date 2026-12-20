@@ -1,10 +1,20 @@
-CLASS LHC_/ADIT/I_KDAMAGECODE_S DEFINITION FINAL INHERITING FROM CL_ABAP_BEHAVIOR_HANDLER.
+"! Transport access for this configuration, S/4HANA 2023 style.
+"! 2025 uses mbc_cp_api=>rap_bc_api( ), which does not exist on 2023.
+CLASS lhc_rap_tdat_cts DEFINITION FINAL CREATE PRIVATE.
   PUBLIC SECTION.
-    CONSTANTS:
-      CO_ENTITY TYPE abp_entity_name VALUE `/ADIT/I_KDAMAGECODE_S`,
-      CO_TRANSPORT_OBJECT TYPE mbc_cp_api=>indiv_transaction_obj_name VALUE `/ADIT/KDAMAGECODE`,
-      CO_AUTHORIZATION_ENTITY TYPE abp_entity_name VALUE `/ADIT/I_KDAMAGECODE`.
+    CLASS-METHODS get
+      RETURNING VALUE(result) TYPE REF TO if_mbc_cp_rap_tdat_cts.
+ENDCLASS.
 
+CLASS lhc_rap_tdat_cts IMPLEMENTATION.
+  METHOD get.
+    result = mbc_cp_api=>rap_tdat_cts(
+      tdat_name              = '/ADIT/KDAMAGECODE'
+      table_entity_relations = VALUE #( ( table = '/ADIT/KDMG' entity = 'DamageCode' ) ) ).
+  ENDMETHOD.
+ENDCLASS.
+
+CLASS LHC_/ADIT/I_KDAMAGECODE_S DEFINITION FINAL INHERITING FROM CL_ABAP_BEHAVIOR_HANDLER.
   PRIVATE SECTION.
     METHODS:
       GET_INSTANCE_FEATURES FOR INSTANCE FEATURES
@@ -26,39 +36,53 @@ ENDCLASS.
 
 CLASS LHC_/ADIT/I_KDAMAGECODE_S IMPLEMENTATION.
   METHOD GET_INSTANCE_FEATURES.
-  mbc_cp_api=>rap_bc_api( )->get_instance_features(
-    transport_object   = co_transport_object
-    entity             = co_entity
-    keys               = REF #( keys )
-    requested_features = REF #( requested_features )
-    result             = REF #( result )
-    failed             = REF #( failed )
-    reported           = REF #( reported ) ).
+    DATA(edit_flag) = COND #( WHEN lhc_rap_tdat_cts=>get( )->is_editable( ) = abap_true
+                              THEN if_abap_behv=>fc-o-enabled
+                              ELSE if_abap_behv=>fc-o-disabled ).
+    DATA(transport_allowed) = lhc_rap_tdat_cts=>get( )->is_transport_allowed( ).
+
+    " The transport is set through the action only, and only while editing
+    result = VALUE #( FOR key IN keys
+      ( %tky                                = key-%tky
+        %action-edit                        = edit_flag
+        %assoc-_DamageCode = edit_flag
+        %field-TransportRequestID           = if_abap_behv=>fc-f-read_only
+        %action-SelectCustomizingTransptReq = COND #( WHEN transport_allowed = abap_true
+                                                       AND key-%is_draft = if_abap_behv=>mk-on
+                                                      THEN if_abap_behv=>fc-o-enabled
+                                                      ELSE if_abap_behv=>fc-o-disabled ) ) ).
   ENDMETHOD.
   METHOD SELECTCUSTOMIZINGTRANSPTREQ.
-  mbc_cp_api=>rap_bc_api( )->select_transport_action(
-    entity   = co_entity
-    keys     = REF #( keys )
-    result   = REF #( result )
-    mapped   = REF #( mapped )
-    failed   = REF #( failed )
-    reported = REF #( reported ) ).
+    MODIFY ENTITIES OF /ADIT/I_KDamageCode_S IN LOCAL MODE
+      ENTITY DamageCodeAll
+        UPDATE FIELDS ( TransportRequestID )
+        WITH VALUE #( FOR key IN keys
+                      ( %tky               = key-%tky
+                        TransportRequestID = key-%param-TransportRequestID ) ).
+
+    READ ENTITIES OF /ADIT/I_KDamageCode_S IN LOCAL MODE
+      ENTITY DamageCodeAll
+        ALL FIELDS WITH CORRESPONDING #( keys )
+      RESULT DATA(entities).
+
+    result = VALUE #( FOR entity IN entities
+                      ( %tky   = entity-%tky
+                        %param = entity ) ).
   ENDMETHOD.
   METHOD GET_GLOBAL_AUTHORIZATIONS.
-  mbc_cp_api=>rap_bc_api( )->get_global_authorizations(
-    entity                   = co_authorization_entity
-    requested_authorizations = REF #( requested_authorizations )
-    result                   = REF #( result )
-    reported                 = REF #( reported ) ).
+    " Change rights: S_TABU_NAM on the CDS view, ACTVT 02 (same roles as on 2025)
+    AUTHORITY-CHECK OBJECT 'S_TABU_NAM'
+      ID 'ACTVT' FIELD '02'
+      ID 'TABLE' FIELD '/ADIT/I_KDAMAGECODE'.
+    DATA(auth) = COND #( WHEN sy-subrc = 0 THEN if_abap_behv=>auth-allowed
+                                           ELSE if_abap_behv=>auth-unauthorized ).
+    result-%update                             = auth.
+    result-%action-edit                        = auth.
+    result-%action-SelectCustomizingTransptReq = auth.
   ENDMETHOD.
   METHOD EDIT.
-  mbc_cp_api=>rap_bc_api( )->get_default_transport_request(
-    transport_object = co_transport_object
-    entity           = co_entity
-    keys             = REF #( keys )
-    mapped           = REF #( mapped )
-    failed           = REF #( failed )
-    reported         = REF #( reported ) ).
+    " 2023 has no API to propose a default transport: the user selects it
+    RETURN.
   ENDMETHOD.
 ENDCLASS.
 CLASS LSC_/ADIT/I_KDAMAGECODE_S DEFINITION FINAL INHERITING FROM CL_ABAP_BEHAVIOR_SAVER.
@@ -69,20 +93,17 @@ ENDCLASS.
 
 CLASS LSC_/ADIT/I_KDAMAGECODE_S IMPLEMENTATION.
   METHOD SAVE_MODIFIED.
-  mbc_cp_api=>rap_bc_api( )->record_changes(
-    transport_object = lhc_/ADIT/I_KDamageCode_S=>co_transport_object
-    entity           = lhc_/ADIT/I_KDamageCode_S=>co_entity
-    create           = REF #( create )
-    update           = REF #( update )
-    delete           = REF #( delete )
-    reported         = REF #( reported ) ).
+    DATA(transport_request) = VALUE #( update-damagecodeall[ 1 ]-TransportRequestID OPTIONAL ).
+    IF transport_request IS NOT INITIAL.
+      lhc_rap_tdat_cts=>get( )->record_changes(
+        transport_request = transport_request
+        create            = REF #( create )
+        update            = REF #( update )
+        delete            = REF #( delete ) ).
+    ENDIF.
   ENDMETHOD.
 ENDCLASS.
 CLASS LHC_/ADIT/I_KDAMAGECODE DEFINITION FINAL INHERITING FROM CL_ABAP_BEHAVIOR_HANDLER.
-  PUBLIC SECTION.
-    CONSTANTS:
-      CO_ENTITY TYPE sxco_cds_object_name VALUE `/ADIT/I_KDAMAGECODE`.
-
   PRIVATE SECTION.
     METHODS:
       VALIDATEDATACONSISTENCY FOR VALIDATE ON SAVE
@@ -100,27 +121,36 @@ ENDCLASS.
 
 CLASS LHC_/ADIT/I_KDAMAGECODE IMPLEMENTATION.
   METHOD VALIDATEDATACONSISTENCY.
-  mbc_cp_api=>rap_bc_api( )->check_consistency(
-    entity   = co_entity
-    keys     = REF #( keys )
-    failed   = REF #( failed )
-    reported = REF #( reported ) ).
+    " No fixed-value fields: code group and code come from the value helps
+    RETURN.
   ENDMETHOD.
   METHOD GET_GLOBAL_FEATURES.
-  mbc_cp_api=>rap_bc_api( )->get_global_features(
-    transport_object   = lhc_/ADIT/I_KDamageCode_S=>co_transport_object
-    entity             = co_entity
-    requested_features = REF #( requested_features )
-    result             = REF #( result )
-    reported           = REF #( reported ) ).
+    DATA(edit_flag) = COND #( WHEN lhc_rap_tdat_cts=>get( )->is_editable( ) = abap_true
+                              THEN if_abap_behv=>fc-o-enabled
+                              ELSE if_abap_behv=>fc-o-disabled ).
+    result-%update = edit_flag.
+    result-%delete = edit_flag.
   ENDMETHOD.
   METHOD VALIDATETRANSPORTREQUEST.
-  mbc_cp_api=>rap_bc_api( )->validate_transport_request(
-    transport_object = lhc_/ADIT/I_KDamageCode_S=>co_transport_object
-    entity           = lhc_/ADIT/I_KDamageCode_S=>co_entity
-    validation_keys  = VALUE #( ( REF #( keys_DamageCodeAll ) )
-                                ( REF #( keys_DamageCode ) ) )
-    failed           = REF #( failed )
-    reported         = REF #( reported ) ).
+    DATA change TYPE REQUEST FOR CHANGE /ADIT/I_KDamageCode_S.
+
+    " Only rows are recorded; the singleton itself holds nothing to transport
+    IF keys_DamageCode IS INITIAL.
+      RETURN.
+    ENDIF.
+
+    " Selected transport: read from the draft, as SAP's 2023 wizard does
+    SELECT SINGLE TransportRequestID
+      FROM /ADIT/D_KDMG_S
+      WHERE SingletonID = 1
+      INTO @DATA(transport_request).
+
+    lhc_rap_tdat_cts=>get( )->validate_changes(
+      transport_request = transport_request
+      table             = '/ADIT/KDMG'
+      keys              = REF #( keys_DamageCode )
+      reported          = REF #( reported )
+      failed            = REF #( failed )
+      change            = REF #( change-damagecode ) ).
   ENDMETHOD.
 ENDCLASS.
