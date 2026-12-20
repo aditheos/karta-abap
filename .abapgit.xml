@@ -7,6 +7,9 @@
    <FOLDER_LOGIC>PREFIX</FOLDER_LOGIC>
    <IGNORE>
     <item>/src/#adit#.nspc.xml</item>
+    <item>/src/ui/*.uiad.json</item>
+    <item>/src/ui/*.wdcc.xml</item>
+    <item>/src/ui/*.wdcc.comp_config.xml</item>
    </IGNORE>
   </DATA>
  </asx:values>
