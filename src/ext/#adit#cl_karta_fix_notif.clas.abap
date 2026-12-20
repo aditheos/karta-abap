@@ -148,7 +148,6 @@ CLASS /adit/cl_karta_fix_notif IMPLEMENTATION.
         lt_item = VALUE #( ( item_key     = '0001'
                              item_sort_no = '0001'
                              descript     = lv_text
-                             d_cat_typ    = 'C'
                              d_codegrp    = ls_damage-code_group
                              d_code       = ls_damage-damage_code ) ).
       ENDIF.
