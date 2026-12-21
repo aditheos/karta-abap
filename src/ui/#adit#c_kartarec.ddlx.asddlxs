@@ -25,8 +25,12 @@ annotate entity /ADIT/C_KARTAREC with
   ExternalRef;
 
   // Code fields show their text only; the text fields themselves stay hidden
+  // Filter bar: Area, Status, Exception source, Fix, Object. Each code filter is a dropdown
+  // of texts; Processed by is under Adapt Filters
+  @EndUserText.label: 'Exception source'
   @UI.lineItem: [{ position: 20, label: 'Source' }]
   @UI.identification: [{ position: 40, label: 'Source' }]
+  @UI.selectionField: [{ position: 15 }]
   @UI.textArrangement: #TEXT_ONLY
   SourceType;
 
@@ -72,6 +76,7 @@ annotate entity /ADIT/C_KARTAREC with
                        { type: #FOR_ACTION, dataAction: 'confirm', label: 'Confirm' },
                        { type: #FOR_ACTION, dataAction: 'handOff', label: 'Hand off' },
                        { type: #FOR_ACTION, dataAction: 'reject', label: 'Reject' }]
+  @EndUserText.label: 'Fix'
   @UI.selectionField: [{ position: 20 }]
   @UI.textArrangement: #TEXT_ONLY
   FixId;
@@ -120,6 +125,7 @@ annotate entity /ADIT/C_KARTAREC with
 
   @UI.lineItem: [{ position: 80, label: 'Status', criticality: 'StatusCriticality' }]
   @UI.fieldGroup: [{ qualifier: 'Result', position: 10, label: 'Status', criticality: 'StatusCriticality' }]
+  @EndUserText.label: 'Status'
   @UI.selectionField: [{ position: 10 }]
   @UI.textArrangement: #TEXT_ONLY
   Status;
@@ -154,6 +160,7 @@ annotate entity /ADIT/C_KARTAREC with
   @UI.fieldGroup: [{ qualifier: 'Result', position: 40, label: 'Ticket number' }]
   TicketRef;
 
+  @EndUserText.label: 'Processed by'
   @UI.fieldGroup: [{ qualifier: 'Result', position: 60, label: 'Processed by' }]
   ProcessedBy;
 
