@@ -37,9 +37,9 @@ CLASS /adit/cl_karta_fix_notif IMPLEMENTATION.
     DATA ls_header    TYPE bapi2080_nothdri.
     DATA ls_created   TYPE bapi2080_nothdre.
     DATA ls_saved     TYPE bapi2080_nothdre.
-    DATA lt_item      TYPE STANDARD TABLE OF bapi2080_notitemi WITH EMPTY KEY.
-    DATA lt_longtext  TYPE STANDARD TABLE OF bapi2080_notfulltxti WITH EMPTY KEY.
-    DATA lt_return    TYPE STANDARD TABLE OF bapiret2 WITH EMPTY KEY.
+    DATA lt_item      TYPE STANDARD TABLE OF bapi2080_notitemi WITH DEFAULT KEY.
+    DATA lt_longtext  TYPE STANDARD TABLE OF bapi2080_notfulltxti WITH DEFAULT KEY.
+    DATA lt_return    TYPE STANDARD TABLE OF bapiret2 WITH DEFAULT KEY.
 
     IF is_rec-fix_params IS NOT INITIAL.
       /ui2/cl_json=>deserialize( EXPORTING json = is_rec-fix_params
@@ -124,18 +124,33 @@ CLASS /adit/cl_karta_fix_notif IMPLEMENTATION.
       ls_header-funct_loc = lv_techobj.
     ENDIF.
 
-    " Long text: 132 characters a line, one entry per line of the description
+    " Long text: SAP's notification text shows 72 characters a line. Break at a space,
+    " never inside a word. '*' starts a paragraph and ' ' continues it, so SAP's editor
+    " can rewrap the words.
+    DATA lv_format TYPE c LENGTH 2.
+    DATA lv_cut    TYPE i.
     SPLIT lv_long AT cl_abap_char_utilities=>newline INTO TABLE DATA(lt_lines).
     LOOP AT lt_lines INTO DATA(lv_line).
+      lv_format = '*'.
       DO.
+        IF strlen( lv_line ) > 72.
+          " Last space within the first 73 characters; a word longer than that is cut
+          lv_cut = find( val = substring( val = lv_line len = 73 ) sub = ` ` occ = -1 ).
+          IF lv_cut <= 0.
+            lv_cut = 72.
+          ENDIF.
+        ELSE.
+          lv_cut = strlen( lv_line ).
+        ENDIF.
         APPEND VALUE #( objtype    = 'QMEL'
-                        format_col = '*'
-                        text_line  = COND #( WHEN strlen( lv_line ) > 132 THEN lv_line(132) ELSE lv_line ) )
+                        format_col = lv_format
+                        text_line  = substring( val = lv_line len = lv_cut ) )
           TO lt_longtext.
-        IF strlen( lv_line ) <= 132.
+        lv_format = ' '.
+        lv_line = shift_left( val = substring( val = lv_line off = lv_cut ) sub = ` ` ).
+        IF lv_line IS INITIAL.
           EXIT.
         ENDIF.
-        lv_line = lv_line+132.
       ENDDO.
     ENDLOOP.
 

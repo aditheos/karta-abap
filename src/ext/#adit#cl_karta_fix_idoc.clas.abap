@@ -75,7 +75,7 @@ CLASS /adit/cl_karta_fix_idoc IMPLEMENTATION.
     CALL FUNCTION 'IDOC_MANUAL_INPUT'
       EXPORTING
         idoc_number     = lv_docnum
-        input_exception = 0
+        input_exception = '0'
         no_dialog       = abap_true
       EXCEPTIONS
         no_authorization = 1

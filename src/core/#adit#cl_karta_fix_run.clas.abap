@@ -84,7 +84,7 @@ CLASS /adit/cl_karta_fix_run IMPLEMENTATION.
             ls_result = run_external( iv_class = c_idoc_fix_class
                                       is_rec   = ls_rec ).
           WHEN OTHERS.
-            MESSAGE e007(/adit/karta) INTO ls_result-message.
+            MESSAGE e007(/adit/karta) WITH ls_rec-fix_id INTO ls_result-message.
         ENDCASE.
       CATCH cx_root INTO DATA(lx_error).
         ls_result = VALUE #( ok = abap_false message = lx_error->get_text( ) ).
