@@ -25,8 +25,8 @@ annotate entity /ADIT/C_KARTAREC with
   ExternalRef;
 
   // Code fields show their text only; the text fields themselves stay hidden
-  // Filter bar: Area, Status, Exception source, Fix, Object. Each code filter is a dropdown
-  // of texts; Processed by is under Adapt Filters
+  // Filter bar: Area, Status, Exception source, Object; Status and source are dropdowns of texts.
+  // Fix and Processed by are under Adapt Filters, each with a search dialog
   @EndUserText.label: 'Exception source'
   @UI.lineItem: [{ position: 20, label: 'Source' }]
   @UI.identification: [{ position: 40, label: 'Source' }]
@@ -77,7 +77,6 @@ annotate entity /ADIT/C_KARTAREC with
                        { type: #FOR_ACTION, dataAction: 'handOff', label: 'Hand off' },
                        { type: #FOR_ACTION, dataAction: 'reject', label: 'Reject' }]
   @EndUserText.label: 'Fix'
-  @UI.selectionField: [{ position: 20 }]
   @UI.textArrangement: #TEXT_ONLY
   FixId;
 
