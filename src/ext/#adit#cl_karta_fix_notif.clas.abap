@@ -40,9 +40,6 @@ CLASS /adit/cl_karta_fix_notif IMPLEMENTATION.
     DATA lt_item      TYPE STANDARD TABLE OF bapi2080_notitemi WITH DEFAULT KEY.
     DATA lt_longtext  TYPE STANDARD TABLE OF bapi2080_notfulltxti WITH DEFAULT KEY.
     DATA lt_return    TYPE STANDARD TABLE OF bapiret2 WITH DEFAULT KEY.
-    DATA lt_item      TYPE STANDARD TABLE OF bapi2080_notitemi WITH DEFAULT KEY.
-    DATA lt_longtext  TYPE STANDARD TABLE OF bapi2080_notfulltxti WITH DEFAULT KEY.
-    DATA lt_return    TYPE STANDARD TABLE OF bapiret2 WITH DEFAULT KEY.
 
     IF is_rec-fix_params IS NOT INITIAL.
       /ui2/cl_json=>deserialize( EXPORTING json = is_rec-fix_params
@@ -135,17 +132,7 @@ CLASS /adit/cl_karta_fix_notif IMPLEMENTATION.
     SPLIT lv_long AT cl_abap_char_utilities=>newline INTO TABLE DATA(lt_lines).
     LOOP AT lt_lines INTO DATA(lv_line).
       lv_format = '*'.
-      lv_format = '*'.
       DO.
-        IF strlen( lv_line ) > 72.
-          " Last space within the first 73 characters; a word longer than that is cut
-          lv_cut = find( val = substring( val = lv_line len = 73 ) sub = ` ` occ = -1 ).
-          IF lv_cut <= 0.
-            lv_cut = 72.
-          ENDIF.
-        ELSE.
-          lv_cut = strlen( lv_line ).
-        ENDIF.
         IF strlen( lv_line ) > 72.
           " Last space within the first 73 characters; a word longer than that is cut
           lv_cut = find( val = substring( val = lv_line len = 73 ) sub = ` ` occ = -1 ).
@@ -158,12 +145,7 @@ CLASS /adit/cl_karta_fix_notif IMPLEMENTATION.
         APPEND VALUE #( objtype    = 'QMEL'
                         format_col = lv_format
                         text_line  = substring( val = lv_line len = lv_cut ) )
-                        format_col = lv_format
-                        text_line  = substring( val = lv_line len = lv_cut ) )
           TO lt_longtext.
-        lv_format = ' '.
-        lv_line = shift_left( val = substring( val = lv_line off = lv_cut ) sub = ` ` ).
-        IF lv_line IS INITIAL.
         lv_format = ' '.
         lv_line = shift_left( val = substring( val = lv_line off = lv_cut ) sub = ` ` ).
         IF lv_line IS INITIAL.
