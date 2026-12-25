@@ -15,7 +15,7 @@
    <TSTCT>
     <SPRSL>E</SPRSL>
     <TCODE>/ADIT/KBALF_D</TCODE>
-    <TTEXT>Karta: Display Application Log Selec</TTEXT>
+    <TTEXT>Karta: Display Application Log Rules</TTEXT>
    </TSTCT>
    <TSTCP>
     <TCODE>/ADIT/KBALF_D</TCODE>
@@ -25,7 +25,7 @@
     <NAME>/ADIT/KBALF_D</NAME>
     <TYPE>TR</TYPE>
     <DISPLAY_NAME>/ADIT/KBALF_D</DISPLAY_NAME>
-    <STEXT>Karta: Display Application Log Selec</STEXT>
+    <STEXT>Karta: Display Application Log Rules</STEXT>
     <CTYPE>P</CTYPE>
     <ORGTCODE>SM30</ORGTCODE>
     <CINFO>Ag==</CINFO>

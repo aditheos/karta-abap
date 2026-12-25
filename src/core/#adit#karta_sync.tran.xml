@@ -17,13 +17,13 @@
    <TSTCT>
     <SPRSL>E</SPRSL>
     <TCODE>/ADIT/KARTA_SYNC</TCODE>
-    <TTEXT>Karta: Collect Recommendations / Sen</TTEXT>
+    <TTEXT>Karta: Sync Recommendations/Outcomes</TTEXT>
    </TSTCT>
    <HEAD>
     <NAME>/ADIT/KARTA_SYNC</NAME>
     <TYPE>TR</TYPE>
     <DISPLAY_NAME>/ADIT/KARTA_SYNC</DISPLAY_NAME>
-    <STEXT>Karta: Collect Recommendations / Sen</STEXT>
+    <STEXT>Karta: Sync Recommendations/Outcomes</STEXT>
     <CTYPE>R</CTYPE>
     <CINFO>gA==</CINFO>
    </HEAD>
