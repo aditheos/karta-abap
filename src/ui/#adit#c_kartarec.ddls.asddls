@@ -8,8 +8,12 @@ define root view entity /ADIT/C_KARTAREC
 {
   key RecommendationId,
       ExceptionId,
+      // Search: numbers and references almost exact (0.9), texts fuzzy (0.8); without a
+      // threshold the search only found complete values in the right case
       @Search.defaultSearchElement: true
+      @Search.fuzzinessThreshold: 0.9
       ExternalRef,
+      @Consumption.valueHelpDefinition: [{ entity: { name: '/ADIT/I_KSourceTypeVH', element: 'SourceType' } }]
       @ObjectModel.text.element: [ 'SourceTypeText' ]
       SourceType,
       SourceTypeText,
@@ -21,13 +25,17 @@ define root view entity /ADIT/C_KARTAREC
       ObjectType,
       ObjectTypeText,
       @Search.defaultSearchElement: true
+      @Search.fuzzinessThreshold: 0.9
       @ObjectModel.text.element: [ 'ObjectText' ]
       ObjectKey,
       @Search.defaultSearchElement: true
+      @Search.fuzzinessThreshold: 0.8
       ObjectText,
-      @Search.defaultSearchElement: true
+      @Consumption.valueHelpDefinition: [{ entity: { name: '/ADIT/I_KARTA_FIXVH', element: 'FixId' } }]
       @ObjectModel.text.element: [ 'FixDescription' ]
       FixId,
+      @Search.defaultSearchElement: true
+      @Search.fuzzinessThreshold: 0.8
       FixDescription,
       @ObjectModel.text.element: [ 'DestinationText' ]
       Destination,
@@ -44,6 +52,7 @@ define root view entity /ADIT/C_KARTAREC
       ConfidenceText,
       RootCause,
       Justification,
+      @Consumption.valueHelpDefinition: [{ entity: { name: '/ADIT/I_KARTA_STATUSVH', element: 'Status' } }]
       @ObjectModel.text.element: [ 'StatusText' ]
       Status,
       StatusText,
@@ -57,7 +66,9 @@ define root view entity /ADIT/C_KARTAREC
       TicketType,
       TicketTypeText,
       @Search.defaultSearchElement: true
+      @Search.fuzzinessThreshold: 0.9
       TicketRef,
+      @Consumption.valueHelpDefinition: [{ entity: { name: '/ADIT/I_KARTA_PROCESSORVH', element: 'ProcessedBy' } }]
       ProcessedBy,
       ProcessedAt,
       CreatedAt,

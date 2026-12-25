@@ -15,7 +15,7 @@
    <TSTCT>
     <SPRSL>E</SPRSL>
     <TCODE>/ADIT/KBALF_D</TCODE>
-    <TTEXT>Karta: Display Application Log Selection Rules</TTEXT>
+    <TTEXT>Karta: Display Application Log Rules</TTEXT>
    </TSTCT>
    <TSTCP>
     <TCODE>/ADIT/KBALF_D</TCODE>

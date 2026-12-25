@@ -1,0 +1,7 @@
+@EndUserText.label: 'Karta: users who processed, by area'
+@MappingRole: true
+define role /ADIT/I_KARTA_PROCESSORVH {
+  // Same rule as the recommendations (ADR-011): only processors from the user's own areas
+  grant select on /ADIT/I_KARTA_PROCESSORVH
+    where ( ProcessArea, SourceType ) = aspect pfcg_auth( /ADIT/KREC, /ADIT/KPA, /ADIT/KST, ACTVT = '03' );
+}
